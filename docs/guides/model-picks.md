@@ -49,6 +49,7 @@ Typical rows you will see:
 - Qwen3.6 35B-A3B (NVIDIA NVFP4, Unsloth GGUF / NVFP4-fast, official DFlash)
 - Qwen3.6 / 3.8 27B (radixark DFlash2 is the 3.8 ladder row; DSpark and the extra 3.6 quants are under All recipes)
 - Qwen3.8-Flash-Next 125B class (INT4-AR on TensorFold is the ladder row; Mia NVFP4 and NVIDIA FP4 QAD TensorFold fold under All recipes)
+- Qwen3.8-Flash-Next Uncensored (OrcaRouter NVFP4, own ladder row, PBM 31.4/18.3/16.1). Vendor SWE/TB stay on the censored base.
 - Qwen3 Coder Next (saricles is the family winner)
 - Ornith 1.0 / 1.5
 - Gemma 4 12B / 26B-A4B, Laguna S 2.1 and Laguna XS 2.1

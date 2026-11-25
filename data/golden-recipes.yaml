@@ -73,6 +73,7 @@ golden:
   mia-ailab/qwen3.8-flash-next: mia-ailab-qwen3.8-flash-next-vllm
   nvidia/qwen3.8-flash-next-fp4-local: nvidia-qwen3.8-flash-next-fp4-local-tensorfold
   azampatti/qwen3.8-flash-next-int4-autoround: azampatti-qwen3.8-flash-next-int4-autoround-tensorfold
+  orcarouter/qwen3.8-flash-next-uncensored: orcarouter-qwen3-8-flash-next-uncensored-flashnext
   ornith-ai/ornith-1.5-35b-a3b: ornith-ai-ornith-1-5-35b-a3b-nvfp4-b12x-eugr
 deprecated_profiles:
 - qwen36-nvfp4

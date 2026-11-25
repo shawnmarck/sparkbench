@@ -1,0 +1,53 @@
+id: orcarouter-qwen3-8-flash-next-uncensored-flashnext
+name: qwen3.8-flash-next-uncensored · Flash-Next · packed PLE
+inventory_path: orcarouter/qwen3.8-flash-next-uncensored
+model_family: Qwen3.8 Flash-Next Uncensored
+roi_profile: qwen3.8-flash-next
+engine: flashnext
+tier: heavy
+lifecycle: works
+served_name: qwen3.8-flash-next-uncensored
+port: 8000
+tags:
+- lab
+- flashnext
+- moe
+- mtp
+- vision
+- nvfp4
+speculative:
+  method: mtp
+  num_speculative_tokens: 3
+flashnext:
+  launcher: /opt/spark/local/orcarouter-flash-next-best
+  image: vllm/vllm-openai:qwen38-flash-next
+  container: vllm-fn-orca
+  hf_home: /models/orcarouter/qwen3.8-flash-next-uncensored/nvfp4
+  host_reserve_gib: 26
+  kv_target_gib: 20
+  max_num_seqs: 4
+  mtp_tokens: 3
+  yarn: false
+  ablit: false
+  vision: true
+notes: 'OrcaRouter compressed-tensors NVFP4. Best measured config memmaps Mia packed
+  U8 n-gram table (26.82 GiB, scale 3.3096285e-05) and opts NVFP4 MoE into Humming
+  inside select_nvfp4_moe_backend only. MTP 3, BF16 KV, native 262144, no KV cap.
+  PBM 31.4/18.3/16.1 (2026-11-24, tools ok). Launcher is
+  /opt/spark/local/orcarouter-flash-next-best, not the BF16 baseline tree. Do not
+  pass --moe-backend flashinfer_b12x. Do not alias vendor SWE/TB onto this
+  checkpoint. Bench v2 has not been run.'
+generation:
+  default_max_tokens: 32768
+  max_tokens: 65536
+context:
+  default: 262144
+  native: 262144
+  kv_default: bfloat16
+  presets:
+    native:
+      label: Native 262k
+      ctx: 262144
+      kv: bfloat16
+updated_at: '2026-11-25T21:07:41+00:00'
+promoted_at: '2026-11-25T21:07:41+00:00'

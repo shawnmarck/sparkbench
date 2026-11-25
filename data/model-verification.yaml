@@ -403,6 +403,14 @@ models:
     tok_s_profile: azampatti-qwen3.8-flash-next-int4-autoround-tensorfold
     note: "PBM 4k @ 50.2 / 50k @ 26.6 / 100k @ 15.4 tok/s \u2014 perfbench-metrics\
       \ \u2014 native 262k TensorFold INT4-AR vision on, PARALLEL 8 \u2014 profile=azampatti-qwen3.8-flash-next-int4-autoround-tensorfold"
+  orcarouter/qwen3.8-flash-next-uncensored:
+    spark_status: works
+    updated_at: '2026-11-25T21:07:41+00:00'
+    engine: flashnext
+    tok_s: 31.4
+    tok_s_engine: flashnext
+    tok_s_profile: orcarouter-qwen3-8-flash-next-uncensored-flashnext
+    note: "PBM 4k @ 31.4 / 50k @ 18.3 / 100k @ 16.1 tok/s — perfbench-metrics — packed U8 PLE, Humming, MTP 3, BF16 KV, native 262k, tools ok — profile=orcarouter-qwen3-8-flash-next-uncensored-flashnext — bench v2 has not been run"
   drowzeys/keys-qwen3.8-flash-next-ablit-mia-single-spark-only:
     spark_status: works
     updated_at: '2026-10-19T03:37:46.395782+00:00'

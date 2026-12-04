@@ -1037,3 +1037,28 @@ models:
     subpath: nvfp4
     engine: vllm
     hf_repo: orcarouter/Qwen3.8-Flash-Next-Uncensored-NVFP4
+- id: radixark/qwen4-35b-a3b-nvfp4
+  lab: radixark
+  name: Qwen4-35B-A3B (RadixArk NVFP4)
+  slug: qwen4-35b-a3b-nvfp4
+  hf_repo: RadixArk/Qwen4-35B-A3B-NVFP4
+  param_b: 35
+  architecture: moe
+  capabilities:
+  - general
+  - moe
+  - multimodal
+  - nvfp4
+  - vllm
+  - sglang
+  - mtp
+  - vision
+  - agentic
+  why_downloaded: Qwen4 on-device flagship. RadixArk NVFP4 keeps the native vision
+    tower and 2B MTP head; SGLang DGX Spark recipe runs it with NVFP4 KV and 1M-class
+    context. Hill-climb base (2026-12-04).
+  variants:
+  - format: nvfp4
+    subpath: .
+    engine: vllm
+    hf_repo: RadixArk/Qwen4-35B-A3B-NVFP4

@@ -75,6 +75,7 @@ golden:
   azampatti/qwen3.8-flash-next-int4-autoround: azampatti-qwen3.8-flash-next-int4-autoround-tensorfold
   orcarouter/qwen3.8-flash-next-uncensored: orcarouter-qwen3-8-flash-next-uncensored-flashnext
   ornith-ai/ornith-1.5-35b-a3b: ornith-ai-ornith-1-5-35b-a3b-nvfp4-b12x-eugr
+  radixark/qwen4-35b-a3b-nvfp4: radixark-qwen4-35b-a3b-nvfp4-mtp2-eugr
 deprecated_profiles:
 - qwen36-nvfp4
 - qwen-qwen3-6-27b-dflash-eugr

@@ -415,3 +415,12 @@ models:
     spark_status: works
     updated_at: '2026-10-19T03:37:46.395782+00:00'
     engine: flashnext
+  radixark/qwen4-35b-a3b-nvfp4:
+    spark_status: works
+    updated_at: '2026-12-04T08:03:48.199280+00:00'
+    engine: eugr
+    tok_s: 48.9
+    tok_s_engine: eugr
+    tok_s_profile: radixark-qwen4-35b-a3b-nvfp4-mtp2-eugr
+    note: "golden 256k/fp8 @ 48.9 tok/s \u2014 fill~50000 \u2014 bench-agent-v2 \u2014\
+      \ tool_ok=True"

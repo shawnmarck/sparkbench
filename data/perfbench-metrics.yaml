@@ -2001,4 +2001,48 @@ profiles:
     tok_s_4k: 35.2
     tok_s_50k: 19.3
     tok_s_100k: 18.6
+  radixark-qwen4-35b-a3b-nvfp4-mtp2-eugr:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: eugr
+    inventory_path: radixark/qwen4-35b-a3b-nvfp4
+    measured_at: '2026-12-04T07:48:29.836699+00:00'
+    loaded_ctx: 262144
+    fills:
+      '4096':
+        tok_s: 48.4
+        tok_s_min: 48.4
+        tok_s_max: 48.4
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1214
+        elapsed_s: 25.07
+        run_tok_s:
+        - 48.4
+      '50000':
+        tok_s: 39.3
+        tok_s_min: 39.3
+        tok_s_max: 39.3
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1200
+        elapsed_s: 30.54
+        run_tok_s:
+        - 39.3
+      '100000':
+        tok_s: 35.5
+        tok_s_min: 35.5
+        tok_s_max: 35.5
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 950
+        elapsed_s: 26.78
+        run_tok_s:
+        - 35.5
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=48.4 / 50000=39.3 / 100000=35.5
+    tok_s_4k: 48.4
+    tok_s_50k: 39.3
+    tok_s_100k: 35.5
 updated_at: '2026-10-18T08:08:38.924107+00:00'

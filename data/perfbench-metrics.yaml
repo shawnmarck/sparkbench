@@ -2045,4 +2045,48 @@ profiles:
     tok_s_4k: 48.4
     tok_s_50k: 39.3
     tok_s_100k: 35.5
-updated_at: '2026-10-18T08:08:38.924107+00:00'
+  mia-ailab-glm-5.3-flash-exl3-tensorfold:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: tensorfold
+    inventory_path: mia/glm-5.3-flash-exl3
+    measured_at: '2026-12-22T19:11:49.711170+00:00'
+    loaded_ctx: 786432
+    fills:
+      '4096':
+        tok_s: 26.8
+        tok_s_min: 26.8
+        tok_s_max: 26.8
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 343
+        elapsed_s: 12.78
+        run_tok_s:
+        - 26.8
+      '50000':
+        tok_s: 11.3
+        tok_s_min: 11.3
+        tok_s_max: 11.3
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 368
+        elapsed_s: 32.46
+        run_tok_s:
+        - 11.3
+      '100000':
+        tok_s: 6.6
+        tok_s_min: 6.6
+        tok_s_max: 6.6
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 363
+        elapsed_s: 54.84
+        run_tok_s:
+        - 6.6
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=26.8 / 50000=11.3 / 100000=6.6
+    tok_s_4k: 26.8
+    tok_s_50k: 11.3
+    tok_s_100k: 6.6
+updated_at: '2026-12-22T19:11:49.711170+00:00'

@@ -76,6 +76,7 @@ golden:
   orcarouter/qwen3.8-flash-next-uncensored: orcarouter-qwen3-8-flash-next-uncensored-flashnext
   ornith-ai/ornith-1.5-35b-a3b: ornith-ai-ornith-1-5-35b-a3b-nvfp4-b12x-eugr
   radixark/qwen4-35b-a3b-nvfp4: radixark-qwen4-35b-a3b-nvfp4-mtp2-eugr
+  mia/glm-5.3-flash-exl3: mia-ailab-glm-5.3-flash-exl3-tensorfold
 deprecated_profiles:
 - qwen36-nvfp4
 - qwen-qwen3-6-27b-dflash-eugr

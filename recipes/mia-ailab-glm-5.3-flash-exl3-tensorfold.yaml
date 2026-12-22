@@ -1,0 +1,48 @@
+id: mia-ailab-glm-5.3-flash-exl3-tensorfold
+name: GLM-5.3-Flash · TensorFold · EXL3 2.5bpw · DFlash2
+inventory_path: mia/glm-5.3-flash-exl3
+engine: tensorfold
+tier: heavy
+lifecycle: works
+favorite: true
+served_name: GLM-5.3-Flash
+port: 8000
+tags:
+- lab
+- tensorfold
+- moe
+- vision
+- exl3
+speculative:
+  method: dflash
+tensorfold:
+  launcher: /opt/spark/local/glm-5.3-flash-1210
+  hf_home: /models/mia/glm-5.3-flash-exl3
+  container: glm53-spark
+  parallel: 4
+  max_num_seqs: 4
+  vision: true
+  drafts: true
+  thinking: false
+  model_id: Mia-AiLab/GLM-5.3-Flash-EXL3-2.5bpw
+  model_revision: f286c77acef9b5bfe7db601b137a4c496afd6bd8
+notes: >-
+  MiaAI GLM-5.3-Flash-1210 single-Spark recipe, running as started.
+  EXL3 2.5bpw (Mia-AiLab/GLM-5.3-Flash-EXL3-2.5bpw @ f286c77acef9),
+  DFlash2 4-bit drafter (incoai/GLM-5.3-Flash-DFlash2, CC BY-NC-ND),
+  FP8 KV, vision on, 4 streams, context 786432. Container glm53-spark
+  on port 8000. Working stack. PBM 26.8/11.3/6.6 (2026-12-22, tools ok).
+  Her sparkDash prose number is not a PBM result. Bench v2 has not been run.
+generation:
+  default_max_tokens: 32768
+  max_tokens: 65536
+context:
+  default: 786432
+  native: 786432
+  kv_default: fp8
+  presets:
+    native:
+      label: Native 786k
+      ctx: 786432
+      kv: fp8
+updated_at: '2026-12-10T22:30:00+00:00'

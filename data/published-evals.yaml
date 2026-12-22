@@ -11,7 +11,7 @@
 # See docs/reference/published-evals.md
 
 version: "1.0"
-updated_at: "2026-09-11"
+updated_at: "2026-12-22"
 
 models:
 
@@ -363,3 +363,18 @@ models:
       source_url: https://huggingface.co/zai-org/GLM-4.7-Flash
       as_of: "2026-01-19"
       notes: "Vendor SWE-bench Verified. Applies to GLM-4.7-Flash weights, not this GGUF pack specifically."
+
+  zai-org/glm-5.3-flash:
+    aa_url: https://artificialanalysis.ai/models/glm-5-3-flash
+    aliases:
+      - mia/glm-5.3-flash-exl3
+    # The model card chart does not publish SWE-Verified. Do not copy the
+    # Vals 92.0 figure into swe_verified. DeepSWE v1.1 on the same chart is 63.4.
+    terminal_bench:
+      score: 84.3
+      unit: percent
+      suite: "2.1"
+      source_name: Z.ai model card
+      source_url: https://huggingface.co/zai-org/GLM-5.3-Flash
+      as_of: "2026-08-26"
+      notes: "Vendor chart on the card (Terminal-Bench 2.1, Claude Code 2.1.207). Same 84.3 is in the Z.ai table at https://autoclaw.z.ai/en/blog/model/glm-5.3-flash. Not measured on Sparky. The EXL3 2.5bpw pack inherits the base score."

@@ -1062,3 +1062,31 @@ models:
     subpath: .
     engine: vllm
     hf_repo: RadixArk/Qwen4-35B-A3B-NVFP4
+- id: mia/glm-5.3-flash-exl3
+  lab: mia
+  name: GLM-5.3-Flash
+  slug: glm-5.3-flash-exl3
+  hf_repo: Mia-AiLab/GLM-5.3-Flash-EXL3-2.5bpw
+  param_b: 320
+  param_active_b: 18
+  architecture: moe
+  release_date: '2026-08-26'
+  capabilities:
+  - lab
+  - tensorfold
+  - moe
+  - vision
+  - exl3
+  - dflash
+  - agentic
+  why_downloaded: >-
+    Z.ai GLM-5.3-Flash (320B total, 18B active) on one Spark via Mia's
+    TensorFold recipe. EXL3 2.5bpw plus a DFlash2 drafter, FP8 KV, vision
+    on, context 786432. PBM 26.8/11.3/6.6 (2026-12-22, tools ok).
+    Vendor Terminal-Bench 2.1 is 84.3. The card does not publish SWE-Verified.
+  variants:
+  - format: exl3
+    subpath: model
+    engine: tensorfold
+    hf_repo: Mia-AiLab/GLM-5.3-Flash-EXL3-2.5bpw
+    note: EXL3 2.5bpw, DFlash2, PBM 26.8/11.3/6.6

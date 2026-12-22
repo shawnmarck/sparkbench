@@ -49,3 +49,6 @@ models:
 
   # --- Ornith 1.5 — agentic coding MoE, native 256k, YaRN to 1M ---
   ornith-ai/ornith-1.5-35b-a3b:               [Agents, Code, Reasoning]
+
+  # --- GLM-5.3-Flash — Mia EXL3 2.5bpw on TensorFold, vision + DFlash2 ---
+  mia/glm-5.3-flash-exl3:                     [Agents, Code, Multimodal]

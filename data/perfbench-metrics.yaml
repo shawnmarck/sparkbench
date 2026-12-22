@@ -2089,4 +2089,48 @@ profiles:
     tok_s_4k: 26.8
     tok_s_50k: 11.3
     tok_s_100k: 6.6
-updated_at: '2026-12-22T19:11:49.711170+00:00'
+  mia-ailab-deepseek-v4.1-flash-1214-tensorfold:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: tensorfold
+    inventory_path: mia/deepseek-v4.1-flash-1214
+    measured_at: '2026-12-22T21:47:50.420500+00:00'
+    loaded_ctx: 1048576
+    fills:
+      '4096':
+        tok_s: 27.4
+        tok_s_min: 27.4
+        tok_s_max: 27.4
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 971
+        elapsed_s: 35.48
+        run_tok_s:
+        - 27.4
+      '50000':
+        tok_s: 16.2
+        tok_s_min: 16.2
+        tok_s_max: 16.2
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 991
+        elapsed_s: 61.0
+        run_tok_s:
+        - 16.2
+      '100000':
+        tok_s: 10.8
+        tok_s_min: 10.8
+        tok_s_max: 10.8
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 755
+        elapsed_s: 70.1
+        run_tok_s:
+        - 10.8
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=27.4 / 50000=16.2 / 100000=10.8
+    tok_s_4k: 27.4
+    tok_s_50k: 16.2
+    tok_s_100k: 10.8
+updated_at: '2026-12-22T21:47:50.420500+00:00'

@@ -1090,3 +1090,32 @@ models:
     engine: tensorfold
     hf_repo: Mia-AiLab/GLM-5.3-Flash-EXL3-2.5bpw
     note: EXL3 2.5bpw, DFlash2, PBM 26.8/11.3/6.6
+- id: mia/deepseek-v4.1-flash-1214
+  lab: mia
+  name: DeepSeek-V4.1-Flash-1214
+  slug: deepseek-v4.1-flash-1214
+  hf_repo: Mia-AiLab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark
+  param_b: 763
+  param_active_b: 16
+  architecture: moe
+  release_date: '2026-12-14'
+  capabilities:
+  - lab
+  - tensorfold
+  - moe
+  - vision
+  - exl3
+  - agentic
+  why_downloaded: >-
+    DeepSeek-V4.1-Flash-1214 (763B total, 16B active at decode) on one Spark
+    via Mia's TensorFold recipe. EXL3 1.55bpw, native vision, FP8 Engram,
+    context 1048576. DSpark does not fit a KV pool here, so this measurement
+    is her DRAFTS=0 boot. PBM 27.4/16.2/10.8 (2026-12-22, tools ok).
+    The 1214 card publishes Terminal-Bench 4.1 at 61.1, not Terminal-Bench 2.1
+    or SWE-Verified.
+  variants:
+  - format: exl3
+    subpath: .
+    engine: tensorfold
+    hf_repo: Mia-AiLab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark
+    note: EXL3 1.55bpw, drafts off, PBM 27.4/16.2/10.8

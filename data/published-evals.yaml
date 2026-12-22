@@ -378,3 +378,20 @@ models:
       source_url: https://huggingface.co/zai-org/GLM-5.3-Flash
       as_of: "2026-08-26"
       notes: "Vendor chart on the card (Terminal-Bench 2.1, Claude Code 2.1.207). Same 84.3 is in the Z.ai table at https://autoclaw.z.ai/en/blog/model/glm-5.3-flash. Not measured on Sparky. The EXL3 2.5bpw pack inherits the base score."
+
+  deepseek-ai/deepseek-v4.1-flash-1214:
+    aliases:
+      - mia/deepseek-v4.1-flash-1214
+    # The 1214 card does not publish SWE-Verified or Terminal-Bench 2.1.
+    # Terminal-Bench 4.1 is a different suite. Do not put 61.1 in terminal_bench
+    # or the speed/quality scatter will plot it against 2.1 scores.
+    # Do not copy the September V4.1-Flash Terminal-Bench 2.1 score of 90.6.
+    extras:
+      terminal_bench_4_1:
+        score: 61.1
+        unit: percent
+        suite: "4.1"
+        source_name: DeepSeek-V4.1-Flash-1214 model card
+        source_url: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+        as_of: "2026-12-14"
+        notes: "Claude Code harness, vendor. Terminal-Bench 4.1, not 2.1. Not plotted on the speed/quality scatter. The EXL3 1.55bpw pack inherits the base score."

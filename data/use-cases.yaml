@@ -52,3 +52,6 @@ models:
 
   # --- GLM-5.3-Flash — Mia EXL3 2.5bpw on TensorFold, vision + DFlash2 ---
   mia/glm-5.3-flash-exl3:                     [Agents, Code, Multimodal]
+
+  # --- DeepSeek-V4.1-Flash-1214 — Mia EXL3 1.55bpw, drafts off, vision on ---
+  mia/deepseek-v4.1-flash-1214:               [Agents, Code, Multimodal]

@@ -1,0 +1,47 @@
+id: mia-ailab-deepseek-v4.1-flash-1214-tensorfold
+name: "DeepSeek-V4.1-Flash-1214 · TensorFold · EXL3 1.55bpw · drafts off"
+inventory_path: mia/deepseek-v4.1-flash-1214
+engine: tensorfold
+tier: heavy
+lifecycle: works
+favorite: true
+served_name: DeepSeek-V4.1-Flash-1214
+port: 8000
+tags:
+- lab
+- tensorfold
+- moe
+- vision
+- exl3
+speculative:
+  method: none
+tensorfold:
+  launcher: /opt/spark/local/deepseek-v4.1-flash-1214
+  hf_home: /models/mia/deepseek-v4.1-flash-1214
+  container: dsv41-1017-exl3-tf
+  parallel: 4
+  max_num_seqs: 4
+  vision: true
+  drafts: false
+  thinking: true
+  model_id: Mia-AiLab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark
+notes: >-
+  MiaAI DeepSeek-V4.1-Flash-1214 single-Spark recipe. EXL3 1.55bpw, native CUDA
+  vision, FP8 Engram, context 1048576, pool 1048576, 4 slots. DSpark does not
+  fit a KV pool on this Spark (PoolDoesNotFit, ceiling 0 tokens after the
+  weight load). This boot is her DRAFTS=0 escape. PBM 27.4/16.2/10.8
+  (2026-12-22, tools ok, drafts off). Her SparkDash prose number is not a PBM
+  result. Bench v2 has not been run.
+generation:
+  default_max_tokens: 32768
+  max_tokens: 131072
+context:
+  default: 1048576
+  native: 1048576
+  kv_default: fp8
+  presets:
+    native:
+      label: Native 1M
+      ctx: 1048576
+      kv: fp8
+updated_at: "2026-12-22T21:50:00+00:00"

@@ -10,10 +10,12 @@ TARGET="${SPARK_ROOT}"
 PATH_UNIT="/etc/systemd/system/spark-inference-api-watch.path"
 SVC_UNIT="/etc/systemd/system/spark-inference-api-watch.service"
 
+# Path units start before basic.target. Do not order this unit after
+# spark-inference-api.service: that service waits on docker, which starts
+# after basic.target, and the loop makes systemd drop a boot job.
 cat > "${PATH_UNIT}" <<EOF
 [Unit]
 Description=Watch Spark inference API scripts for changes
-After=spark-inference-api.service
 
 [Path]
 PathModified=${TARGET}/scripts/spark-inference-api.py

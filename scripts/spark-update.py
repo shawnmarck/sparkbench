@@ -20,6 +20,7 @@ RUN = ROOT / "run"
 STATUS_PATH = RUN / "update-status.json"
 SETTINGS_PATH = RUN / "update-settings.json"
 LOCK_PATH = RUN / "update.lock"
+TOKEN_PATH = Path(os.environ.get("SPARK_UPDATE_TOKEN_FILE", "/etc/spark/update-token"))
 CHECK_INTERVAL_S = 24 * 60 * 60
 HOST_LOCAL = (
     "data/inference-profiles.yaml",
@@ -49,6 +50,14 @@ def read_json(path: Path) -> dict[str, Any]:
     except (OSError, json.JSONDecodeError):
         return {}
     return data if isinstance(data, dict) else {}
+
+
+def read_token() -> str:
+    """Token the HTTP API requires for apply and settings. Empty if not set up."""
+    try:
+        return TOKEN_PATH.read_text().strip()
+    except OSError:
+        return ""
 
 
 def own_like_repo(path: Path) -> None:
@@ -462,10 +471,16 @@ def main(argv: list[str]) -> int:
             if len(argv) < 3 or argv[2] not in {"on", "off"}:
                 raise RuntimeError("usage: spark update auto on|off")
             payload = set_auto_update(argv[2] == "on")
+        elif cmd == "token":
+            token = read_token()
+            if not token:
+                raise RuntimeError(f"cannot read {TOKEN_PATH}; run install/modules/core/update-api.sh")
+            print(token)
+            return 0
         elif cmd == "dismiss":
             payload = dismiss()
         else:
-            raise RuntimeError("usage: spark update status|check|apply|auto on|off")
+            raise RuntimeError("usage: spark update status|check|apply|token|auto on|off")
     except Exception as exc:  # noqa: BLE001
         print(json.dumps({"ok": False, "error": str(exc)}))
         return 1

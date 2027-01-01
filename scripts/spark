@@ -24,7 +24,7 @@ Groups:
   gpu                    Metrics JSON (same as /api/gpu)
   bench history|show|note|latest   Benchmark run history (per recipe)
   benchmaster status|queue|add|control|runs   Bench queue control plane
-  update status|check|apply|auto   Check for a SparkBench update
+  update status|check|apply|token|auto   Check for a SparkBench update
   hf login               Hugging Face token setup
 
 Examples:
@@ -622,6 +622,7 @@ spark update — check origin/main and apply a SparkBench update
   spark update check
   spark update apply
   spark update auto on|off
+  spark update token       Token the portal asks for before it updates
 
 Apply keeps the running model up and restores host-local profiles and benchmarks.
 A dirty checkout is refused. HTTP: http://sparky/api/update/status

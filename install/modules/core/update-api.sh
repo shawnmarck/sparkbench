@@ -53,6 +53,15 @@ Persistent=true
 WantedBy=timers.target
 EOF
 
+# Apply and settings need this token over HTTP. Kept on re-run.
+TOKEN_FILE="/etc/spark/update-token"
+install -d -m 755 /etc/spark
+if [[ ! -s "${TOKEN_FILE}" ]]; then
+  (umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(24))' > "${TOKEN_FILE}")
+fi
+chown "$(stat -c %U "${TARGET}")" "${TOKEN_FILE}"
+chmod 600 "${TOKEN_FILE}"
+
 systemctl daemon-reload
 systemctl enable spark-update-api.service
 systemctl restart spark-update-api.service
@@ -67,3 +76,4 @@ if ! install_batch_active; then
   curl -fsS "http://127.0.0.1/api/update/status" >/dev/null
 fi
 echo "OK: update API at http://sparky/api/update/status"
+echo "    The portal asks for a token before it updates. Show it with: spark update token"

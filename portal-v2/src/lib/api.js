@@ -13,19 +13,23 @@ async function getJson(path, timeoutMs = 8000) {
   }
 }
 
-async function postJson(path, body, timeoutMs = 15000) {
+async function postJson(path, body, timeoutMs = 15000, headers = {}) {
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
     const res = await fetch(path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body || {}),
       signal: ctrl.signal,
       cache: 'no-store',
     })
     const data = await res.json().catch(() => ({}))
-    if (!res.ok) throw new Error(data.error || `${path} ${res.status}`)
+    if (!res.ok) {
+      const err = new Error(data.error || `${path} ${res.status}`)
+      err.status = res.status
+      throw err
+    }
     return data
   } finally {
     clearTimeout(t)
@@ -173,12 +177,33 @@ export function checkUpdate() {
   return postJson('/api/update/check', {}, 90_000)
 }
 
+const UPDATE_TOKEN_KEY = 'spark-update-token'
+
+// Apply and settings need the box's update token. Ask once, then remember it in this browser.
+async function postWithToken(path, body, timeoutMs) {
+  const send = (token) => postJson(path, body, timeoutMs, { 'X-Spark-Update-Token': token })
+  const saved = localStorage.getItem(UPDATE_TOKEN_KEY)
+  if (saved) {
+    try {
+      return await send(saved)
+    } catch (err) {
+      if (err.status !== 401) throw err
+      localStorage.removeItem(UPDATE_TOKEN_KEY)
+    }
+  }
+  const entered = window.prompt('Update token (on the Spark, run: spark update token)')?.trim()
+  if (!entered) throw new Error('Update token required')
+  const data = await send(entered)
+  localStorage.setItem(UPDATE_TOKEN_KEY, entered)
+  return data
+}
+
 export function applyUpdate() {
-  return postJson('/api/update/apply', {}, 300_000)
+  return postWithToken('/api/update/apply', {}, 300_000)
 }
 
 export function setUpdateAuto(enabled) {
-  return postJson('/api/update/settings', { auto_update: Boolean(enabled) })
+  return postWithToken('/api/update/settings', { auto_update: Boolean(enabled) })
 }
 
 export function dismissUpdate() {

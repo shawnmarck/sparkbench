@@ -105,6 +105,8 @@ CLI: `spark benchmaster status|queue|add|intel-available|control|runs`
 | POST | `/api/update/settings` | `{"auto_update": true}` — nightly check at 03:30 applies a clean update |
 | POST | `/api/update/dismiss` | Hide the portal prompt until a newer commit appears |
 
-CLI: `spark update status|check|apply|auto on|off`
+`apply` and `settings` need an `X-Spark-Update-Token` header (401 without it). Get the token on the box with `spark update token`. Every POST needs `Content-Type: application/json`.
+
+CLI: `spark update status|check|apply|token|auto on|off`
 
 Agent skill: `.claude/skills/benchmaster/SKILL.md` · Runbook: `docs/runbooks/benchmaster-agent.md`

@@ -27,7 +27,7 @@ spark <group> <subcommand> [args...]
 | `gateway` | `:9000/v1` aliases and serve |
 | `bench` | Per-recipe benchmark history |
 | `benchmaster` | Overnight perf / intel queue |
-| `update` | Daily check for origin/main, one-click apply, optional nightly auto-update. `spark update status\|check\|apply\|auto on\|off` |
+| `update` | Daily check for origin/main, one-click apply, optional nightly auto-update. `spark update status\|check\|apply\|token\|auto on\|off` |
 | `gpu` | Metrics JSON |
 | `hf` | Hugging Face login |
 | `install` | Host bootstrap (sudo) |

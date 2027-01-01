@@ -112,6 +112,14 @@ server {
         add_header Cache-Control "no-store";
     }
 
+    location /api/update/ {
+        proxy_pass http://127.0.0.1:8771/api/update/;
+        proxy_http_version 1.1;
+        proxy_read_timeout 300s;
+        proxy_connect_timeout 10s;
+        add_header Cache-Control "no-store";
+    }
+
     location ~* \.css$ {
         add_header Cache-Control "public, max-age=86400";
         try_files \$uri =404;

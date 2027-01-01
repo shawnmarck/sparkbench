@@ -35,6 +35,7 @@ verify_core_nginx_routes() {
   curl -fsS "http://127.0.0.1/api/shelf/status" >/dev/null
   curl -fsS "http://127.0.0.1/api/hf/status" >/dev/null
   curl -fsS "http://127.0.0.1/api/inference/status" >/dev/null
+  curl -fsS "http://127.0.0.1/api/update/status" >/dev/null
   echo "OK: nginx API routes"
 }
 
@@ -102,6 +103,7 @@ cmd_core() {
   run_module core/hf-api.sh
   run_module core/inference-api.sh
   run_module core/benchmaster-api.sh
+  run_module core/update-api.sh
   run_module core/removal-cron.sh
   run_module core/logrotate.sh
   finalize_nginx_portal_site
@@ -231,6 +233,8 @@ cmd_status() {
   check_unit spark-hf-api.service
   check_unit spark-inference-api.service
   check_unit spark-benchmaster-api.service
+  check_unit spark-update-api.service
+  check_unit spark-update.timer
   check_unit spark-inference-gateway.service
   check_unit spark-client-activity.service
   check_unit spark-inventory-refresh.timer
@@ -241,6 +245,7 @@ cmd_status() {
   check_http shelf "http://127.0.0.1/api/shelf/status"
   check_http hf "http://127.0.0.1/api/hf/status"
   check_http inference "http://127.0.0.1/api/inference/status"
+  check_http update "http://127.0.0.1/api/update/status"
   check_http activity "http://127.0.0.1/api/activity?window=1h"
   check_http gateway "http://127.0.0.1:9000/v1/models"
   echo

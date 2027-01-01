@@ -10,6 +10,7 @@ const jumps = [
   { id: 'lib', label: 'Go to Models', hint: 'browse', run: (nav) => nav('/models') },
   { id: 'act', label: 'Go to Activity', hint: 'operate', run: (nav) => nav('/activity') },
   { id: 'hw', label: 'Go to Hardware', hint: 'operate', run: (nav) => nav('/hardware') },
+  { id: 'settings', label: 'Go to Settings', hint: 'operate', run: (nav) => nav('/settings') },
   { id: 'hermes', label: 'Open Hermes', hint: 'external', href: '/hermes/' },
   { id: 'chat', label: 'Open Chat', hint: 'external', href: 'http://sparky:3000/' },
   { id: 'netdata', label: 'Open Netdata', hint: 'external', href: 'http://sparky:19999/v3/' },

@@ -165,6 +165,26 @@ export function removeBenchmasterJob(jobId) {
   return postJson('/api/benchmaster/queue/remove', { job_id: jobId })
 }
 
+export function getUpdateStatus() {
+  return getJson('/api/update/status')
+}
+
+export function checkUpdate() {
+  return postJson('/api/update/check', {}, 90_000)
+}
+
+export function applyUpdate() {
+  return postJson('/api/update/apply', {}, 300_000)
+}
+
+export function setUpdateAuto(enabled) {
+  return postJson('/api/update/settings', { auto_update: Boolean(enabled) })
+}
+
+export function dismissUpdate() {
+  return postJson('/api/update/dismiss', {})
+}
+
 export async function getInventory() {
   return getJson('/models.json', 20_000)
 }

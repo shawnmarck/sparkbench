@@ -26,7 +26,7 @@ One CLI, one box, no cloud.
 
 SparkBench is a self-hosted dashboard and inference control plane for a single DGX Spark. One CLI covers the loop from Hugging Face to a serving profile:
 
-- **Portal**: Home, Inference, Engine log, Benchmaster, Activity, Hardware, Explore, and Models
+- **Portal**: Home, Inference, Engine log, Benchmaster, Activity, Hardware, Settings, Explore, and Models
 - **Three engines**: vLLM (eugr), llama.cpp, ds4 (DeepSeek V4 Flash). One GPU at a time.
 - **Model Lab**: Auto-scaffold recipes from weights, mark testing, bench, promote
 - **Benchmarks**: Bench v2 (verify gate), PBM 4k/50k/100k ladder (site display)

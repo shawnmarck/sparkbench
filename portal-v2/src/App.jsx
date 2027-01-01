@@ -14,6 +14,7 @@ import { BenchmasterPage } from './pages/BenchmasterPage.jsx'
 import { ModelsPage } from './pages/ModelsPage.jsx'
 import { HardwarePage } from './pages/HardwarePage.jsx'
 import { ActivityPage } from './pages/ActivityPage.jsx'
+import { SettingsPage } from './pages/SettingsPage.jsx'
 
 function launchNote(launch) {
   if (!launch) return ''
@@ -114,6 +115,7 @@ export default function App() {
         <Route path="models" element={<ModelsPage />} />
         <Route path="hardware" element={<HardwarePage live={live} />} />
         <Route path="activity" element={<ActivityPage live={live} />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <CommandPalette live={live} onSwitch={askSwitch} onStop={askStop} />

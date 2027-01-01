@@ -95,4 +95,16 @@ Queue control for **perf sweeps** (Sparky GPU) and **intel evals** (remote Harbo
 
 CLI: `spark benchmaster status|queue|add|intel-available|control|runs`
 
+## Updates (`/api/update/*` → :8771)
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/api/update/status` | Cached check of HEAD vs origin/main. Refreshes in the background when the last check is older than a day. |
+| POST | `/api/update/check` | Fetch origin/main now |
+| POST | `/api/update/apply` | Fast-forward pull, restore host-local YAML, restart portal services. Does not stop the running model. Refuses a dirty checkout. |
+| POST | `/api/update/settings` | `{"auto_update": true}` — nightly check at 03:30 applies a clean update |
+| POST | `/api/update/dismiss` | Hide the portal prompt until a newer commit appears |
+
+CLI: `spark update status|check|apply|auto on|off`
+
 Agent skill: `.claude/skills/benchmaster/SKILL.md` · Runbook: `docs/runbooks/benchmaster-agent.md`

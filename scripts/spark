@@ -24,6 +24,7 @@ Groups:
   gpu                    Metrics JSON (same as /api/gpu)
   bench history|show|note|latest   Benchmark run history (per recipe)
   benchmaster status|queue|add|control|runs   Bench queue control plane
+  update status|check|apply|auto   Check for a SparkBench update
   hf login               Hugging Face token setup
 
 Examples:
@@ -57,7 +58,7 @@ run_py() {
 
 # --- contextual help (? at any level) ---
 
-SPARK_GROUPS=(status inference recipe models shelf engine bench benchmaster gpu hf gateway install)
+SPARK_GROUPS=(status inference recipe models shelf engine bench benchmaster update gpu hf gateway install)
 
 resolve_prefix() {
   local word="$1"
@@ -390,6 +391,9 @@ context_help() {
     benchmaster)
       help_benchmaster
       ;;
+    update)
+      help_update
+      ;;
     inference)
       if [[ ${#args[@]} -eq 1 ]]; then
         help_inference
@@ -610,6 +614,26 @@ cmd_bench() {
   run_py "${LIB}/spark-inference.py" bench "$sub" "$@"
 }
 
+help_update() {
+  cat <<'EOF'
+spark update — check origin/main and apply a SparkBench update
+
+  spark update status
+  spark update check
+  spark update apply
+  spark update auto on|off
+
+Apply keeps the running model up and restores host-local profiles and benchmarks.
+A dirty checkout is refused. HTTP: http://sparky/api/update/status
+EOF
+}
+
+cmd_update() {
+  local sub="${1:-status}"
+  shift || true
+  run "${LIB}/spark-update" "$sub" "$@"
+}
+
 cmd_benchmaster() {
   local sub="${1:-}"
   [[ -n "$sub" ]] || { help_benchmaster; exit 0; }
@@ -745,6 +769,7 @@ dispatch_group() {
     gpu) cmd_gpu "$@" ;;
     bench) cmd_bench "$@" ;;
     benchmaster) cmd_benchmaster "$@" ;;
+    update) cmd_update "$@" ;;
     hf) cmd_hf "$@" ;;
     gateway) cmd_gateway "$@" ;;
     install) cmd_install "$@" ;;
@@ -768,7 +793,7 @@ main() {
   case "$cmd" in
     -h|--help|help) usage ;;
     status|gpu|bench) shift; dispatch_group "$cmd" "$@" ;;
-    inference|recipe|models|shelf|engine|hf|gateway|install) shift; dispatch_group "$cmd" "$@" ;;
+    inference|recipe|models|shelf|engine|hf|gateway|install|update) shift; dispatch_group "$cmd" "$@" ;;
     *)
       local group
       if group="$(resolve_prefix "$cmd" "${SPARK_GROUPS[@]}")"; then

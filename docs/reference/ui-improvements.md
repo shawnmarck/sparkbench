@@ -14,6 +14,7 @@ LAN-trusted. Do not expose :80 to the WAN.
 | Benchmaster | `/benchmaster` | Overnight perf / intel queue |
 | Activity | `/activity` | Client activity and usage |
 | Hardware | `/hardware` | GPU, memory, storage, host health |
+| Settings | `/settings` | Update check, one-click update, nightly auto-update |
 | Explore | `/explore` | Hugging Face search, trending, download queue |
 | Models | `/models` | Inventory grid, Model Lab, verify, fetch |
 
@@ -38,6 +39,7 @@ Shared grid widgets live in `portal/assets/spark-inventory-grid.js` (`window.Spa
 | `GET /api/hf/*` | Explore queue |
 | `GET /api/benchmaster/*` | Queue + control |
 | `GET /api/shelf/status` | NAS mount / job |
+| `GET /api/update/status` | Installed commit, latest origin/main, auto-update setting |
 
 Rebuild inventory after catalog or verify edits: `spark models inventory`.
 

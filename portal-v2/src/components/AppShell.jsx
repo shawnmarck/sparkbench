@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { fmtEtaS, fmtPct, shortName } from '../lib/fmt.js'
 import { PopOut } from './PopOut.jsx'
 import { ThemePicker } from './ThemePicker.jsx'
+import { UpdateBanner } from './UpdateBanner.jsx'
 
 const operate = [
   { to: '/', label: 'Home', end: true },
@@ -11,6 +12,7 @@ const operate = [
   { to: '/benchmaster', label: 'Benchmaster' },
   { to: '/activity', label: 'Activity' },
   { to: '/hardware', label: 'Hardware' },
+  { to: '/settings', label: 'Settings' },
 ]
 const browse = [
   { to: '/explore', label: 'Explore' },
@@ -31,6 +33,15 @@ function servingTone(active, ready, loading) {
 
 export function AppShell({ live, children }) {
   const [navOpen, setNavOpen] = useState(false)
+  useEffect(() => {
+    const bar = document.querySelector('.topbar')
+    if (!bar) return undefined
+    const sync = () => document.documentElement.style.setProperty('--topbar-h', `${bar.offsetHeight}px`)
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [])
   const active = live.inference?.active
   const loading = live.inference?.loading
   const ready = Boolean(active?.ready ?? live.inference?.ready)
@@ -117,7 +128,10 @@ export function AppShell({ live, children }) {
           ))}
         </div>
       </nav>
-      <main className="main">{children}</main>
+      <main className="main">
+        <UpdateBanner />
+        {children}
+      </main>
     </div>
   )
 }

@@ -16,7 +16,7 @@ Cold-archive high-value open weights straight to the QNAP model shelf via Sparky
 | Partial / staging | `/mnt/model-shelf/models/_incoming` |
 | Sparky local (avoid for archive) | `/models` |
 
-Sparky mounts `//192.168.0.99/models` at `/mnt/model-shelf`. This workstation usually does **not** have that mount — run downloads over `ssh sparky`.
+Sparky mounts `//192.168.0.91/models` at `/mnt/model-shelf`. This workstation usually does **not** have that mount — run downloads over `ssh sparky`.
 
 ## Choose a variant
 

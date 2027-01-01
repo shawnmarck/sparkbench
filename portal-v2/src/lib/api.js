@@ -48,6 +48,10 @@ export function getActivity() {
   return getJson('/api/activity?window=1h')
 }
 
+export function getSessions(limit = 80) {
+  return getJson(`/api/activity/sessions?limit=${limit}`)
+}
+
 export function getLedger(profile, grain = 'day') {
   const qs = new URLSearchParams({ profile, grain })
   return getJson(`/api/activity/ledger?${qs}`)
@@ -167,6 +171,14 @@ export async function getInventory() {
 
 export function getShelfStatus() {
   return getJson('/api/shelf/status')
+}
+
+export function setRecipeFavorite(profile, favorite) {
+  return postJson('/api/inference/recipes/favorite', {
+    profile,
+    favorite: Boolean(favorite),
+    confirm: true,
+  })
 }
 
 export function setRecipeLifecycle(kind, profile) {

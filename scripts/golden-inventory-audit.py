@@ -43,6 +43,7 @@ def _auxiliary_from_golden() -> set[str]:
 
 # inventory_path -> golden profile id (explicit overrides)
 DEFAULT_GOLDEN: dict[str, str] = {
+    "radixark/qwen4-35b-a3b-nvfp4": "radixark-qwen4-35b-a3b-nvfp4-mtp2-eugr",
     "nvidia/qwen3.6-35b-a3b": "opencode-qwen36-250k",
     "nvidia/qwen3.6-27b": "nvidia-qwen3-6-27b-eugr",
     "qwen/qwen3.6-27b": "qwen-qwen3-6-27b-dflash-n10-32k",

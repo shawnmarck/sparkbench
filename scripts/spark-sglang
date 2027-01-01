@@ -49,6 +49,9 @@ print(f"LANGUAGE_ONLY={'1' if sg.get('language_only') else '0'}")
 print(f"IMAGE_MAX_PIXELS={int(sg.get('image_max_pixels') or 3686400)}")
 mm = sg.get("mm_per_request") or {"image": 4, "video": 1}
 print("MM_PER_REQUEST=" + json.dumps(json.dumps(mm, separators=(',', ':'))))
+launcher = sg.get("launcher")
+if launcher:
+    print(f"LAUNCHER={launcher}")
 PY
   )"
 }

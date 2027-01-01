@@ -40,6 +40,15 @@ export const CLOUD_COMPS = [
     proxy: 'Qwen3.8-Flash (QwenCloud production name for Flash-Next)',
   },
   {
+    id: 'deepseek-v4.1-flash-1214',
+    match: ['deepseek-v4.1-flash-1214', 'deepseek-v4.1-flash'],
+    slug: 'deepseek/deepseek-v4.1-flash-1214',
+    inPerM: 0.02,
+    outPerM: 0.10,
+    provider: 'OpenRouter',
+    asOf: '2026-12-25',
+  },
+  {
     id: 'deepseek-v4-flash',
     match: ['deepseek-v4-flash', '0xsero-deepseek'],
     slug: 'deepseek/deepseek-v4-flash-0731',

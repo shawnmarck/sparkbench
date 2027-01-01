@@ -3,7 +3,7 @@ name: thinkingcap-qwen3.6-27b (eugr)
 inventory_path: sakamakismile/thinkingcap-qwen3.6-27b
 engine: eugr
 tier: heavy
-lifecycle: testing
+lifecycle: works
 served_name: thinkingcap-qwen3.6-27b
 port: 8000
 tags:

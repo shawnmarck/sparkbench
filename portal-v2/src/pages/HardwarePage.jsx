@@ -32,7 +32,22 @@ export function HardwarePage({ live }) {
             </div>
             <div className="meter-row"><span>Temp / power</span><b>{gpu.gpu_temp_c ?? '—'}° · {gpu.gpu_power_w ?? '—'} W</b></div>
             {load.max != null ? (
-              <div className="meter-row"><span>Engine seqs</span><b>{load.running ?? 0}/{load.max}{load.kv_cache_pct != null ? ` · KV ${fmtPct(load.kv_cache_pct)}%` : ''}</b></div>
+              <div className="meter-row"><span>Engine seqs</span><b>{load.running ?? 0}/{load.max}{!load.kv_slots && load.kv_cache_pct != null ? ` · KV ${fmtPct(load.kv_cache_pct)}%` : ''}</b></div>
+            ) : null}
+            {load.kv_slots?.length ? (
+              <div className="kv-slots">
+                {Array.from({ length: Math.max(load.kv_slots.length, Number(load.max) || 0) }, (_, i) => {
+                  const s = load.kv_slots.find((x) => x.slot === i)
+                  const pct = s ? s.pct : 0
+                  return (
+                    <div key={i} className="kv-slot" title={`slot ${i} · KV ${fmtPct(pct)}% of its 262k window`}>
+                      <span className="kv-slot-label">{i}</span>
+                      <div className="bar kv-slot-bar" style={{ '--pct': Math.min(1, pct / 100) }}><i /></div>
+                      <span className="kv-slot-pct">{fmtPct(pct)}%</span>
+                    </div>
+                  )
+                })}
+              </div>
             ) : null}
           </div>
         </section>

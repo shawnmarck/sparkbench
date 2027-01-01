@@ -1,0 +1,258 @@
+id: radixark-qwen4-35b-a3b-nvfp4-mtp2-eugr
+name: "Qwen4 35B A3B \xB7 NVFP4 MTP=2 + FI autotune (eugr)"
+inventory_path: radixark/qwen4-35b-a3b-nvfp4
+roi_profile: qwen4-35b-a3b
+engine: eugr
+tier: heavy
+lifecycle: works
+eugr_recipe: /opt/spark/services/eugr-radixark-qwen4-35b-a3b-nvfp4-mtp2.yaml
+served_name: RadixArk/Qwen4-35B-A3B-NVFP4
+port: 8000
+tags:
+- lab
+- eugr
+- mtp
+- nvfp4
+- vision
+- qwen4
+- golden
+speculative:
+  method: mtp
+  num_speculative_tokens: 2
+context:
+  default: 262144
+  native: 1048576
+  kv_default: fp8
+  presets:
+    golden:
+      label: Golden max fit
+      ctx: 262144
+      kv: fp8
+  bench_matrix:
+    version: '1.0'
+    fill_ratio: 0.75
+    updated_at: '2026-12-04T09:08:19.938816+00:00'
+    golden_cell:
+      ctx: 262144
+      kv: fp8
+      tok_s: 48.9
+      tool_ok: true
+      method: bench-agent-v2
+      bench_standard: '2.0'
+      fill_target: 50000
+    ctx_ladder: &id001
+      version: '1.0'
+      tested_at: '2026-12-04T09:05:12.102052+00:00'
+      golden_ctx: 262144
+      native_ctx: 1048576
+      fill_ratio: 0.75
+      kv: fp8
+      max_viable_ctx: 1048576
+      best_tok_s_ctx: 327680
+      rungs:
+      - ctx: 327680
+        kv: fp8
+        fill_target: 221184
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 327680
+        tok_s: 19.7
+        fill_estimated: 221919
+        prefill_prompt_tokens: 186064
+        decode_tokens: 1077
+        decode_elapsed_s: 54.54
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 393216
+        kv: fp8
+        fill_target: 265421
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 393216
+        tok_s: 16.4
+        fill_estimated: 266369
+        prefill_prompt_tokens: 223529
+        decode_tokens: 999
+        decode_elapsed_s: 60.76
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 458752
+        kv: fp8
+        fill_target: 309657
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 458752
+        tok_s: 14.4
+        fill_estimated: 310819
+        prefill_prompt_tokens: 260994
+        decode_tokens: 976
+        decode_elapsed_s: 67.63
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 524288
+        kv: fp8
+        fill_target: 353895
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 524288
+        tok_s: 14.0
+        fill_estimated: 354964
+        prefill_prompt_tokens: 298344
+        decode_tokens: 1082
+        decode_elapsed_s: 77.26
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 589824
+        kv: fp8
+        fill_target: 398131
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 589824
+        tok_s: 12.8
+        fill_estimated: 399442
+        prefill_prompt_tokens: 337026
+        decode_tokens: 1104
+        decode_elapsed_s: 86.55
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 602112
+        kv: fp8
+        fill_target: 406425
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 602112
+        tok_s: 12.0
+        fill_estimated: 407914
+        prefill_prompt_tokens: 344394
+        decode_tokens: 1039
+        decode_elapsed_s: 86.94
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 655360
+        kv: fp8
+        fill_target: 442368
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 655360
+        tok_s: 11.3
+        fill_estimated: 443920
+        prefill_prompt_tokens: 375708
+        decode_tokens: 1055
+        decode_elapsed_s: 93.37
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 720896
+        kv: fp8
+        fill_target: 486605
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 720896
+        tok_s: 10.2
+        fill_estimated: 488045
+        prefill_prompt_tokens: 414083
+        decode_tokens: 1042
+        decode_elapsed_s: 102.4
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 786432
+        kv: fp8
+        fill_target: 530841
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 786432
+        tok_s: 9.1
+        fill_estimated: 532523
+        prefill_prompt_tokens: 452765
+        decode_tokens: 998
+        decode_elapsed_s: 109.91
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 851968
+        kv: fp8
+        fill_target: 575079
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 851968
+        tok_s: 8.9
+        fill_estimated: 577001
+        prefill_prompt_tokens: 491447
+        decode_tokens: 1101
+        decode_elapsed_s: 123.23
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 917504
+        kv: fp8
+        fill_target: 619315
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 917504
+        tok_s: 7.9
+        fill_estimated: 621126
+        prefill_prompt_tokens: 529822
+        decode_tokens: 1029
+        decode_elapsed_s: 129.93
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 983040
+        kv: fp8
+        fill_target: 663552
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 983040
+        tok_s: 7.7
+        fill_estimated: 665604
+        prefill_prompt_tokens: 568504
+        decode_tokens: 1093
+        decode_elapsed_s: 142.04
+        tool_ok: true
+        method: bench-agent-v2
+      - ctx: 1048576
+        kv: fp8
+        fill_target: 707789
+        fill_ratio: 0.75
+        status: ok
+        loaded_ctx: 1048576
+        tok_s: 6.9
+        fill_estimated: 710082
+        prefill_prompt_tokens: 607186
+        decode_tokens: 1032
+        decode_elapsed_s: 149.41
+        tool_ok: true
+        method: bench-agent-v2
+    kv_sweep:
+    - ctx: 262144
+      kv: fp8
+      fill_target: 176947
+      fill_ratio: 0.75
+      status: ok
+      loaded_ctx: 262144
+      tok_s: 21.9
+      fill_estimated: 177469
+      prefill_prompt_tokens: 148599
+      decode_tokens: 1016
+      decode_elapsed_s: 46.37
+      tool_ok: true
+      method: bench-agent-v2
+  ctx_ladder: *id001
+  kv_sweep:
+    version: '1.0'
+    tested_at: '2026-12-04T09:08:19.890905+00:00'
+    golden_ctx: 262144
+    fill_ratio: 0.75
+    results:
+    - ctx: 262144
+      kv: fp8
+      fill_target: 176947
+      fill_ratio: 0.75
+      status: ok
+      loaded_ctx: 262144
+      tok_s: 21.9
+      fill_estimated: 177469
+      prefill_prompt_tokens: 148599
+      decode_tokens: 1016
+      decode_elapsed_s: 46.37
+      tool_ok: true
+      method: bench-agent-v2
+notes: 'Community DGX Spark tune: MTP=1, util 0.62, max-num-seqs 8, engram disk offload
+  (CONTEXT), fp8 KV.'
+promoted_at: '2026-12-04T08:03:21.443293+00:00'

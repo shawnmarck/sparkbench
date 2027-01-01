@@ -751,6 +751,18 @@ def parse_tensorfold_metrics(text: str) -> dict | None:
     if kv:
         raw = sum(kv) / len(kv)
         kv_pct = round(raw * 100 if raw <= 1.5 else raw, 2)
+    # Per-slot KV: each tensorfold stream has a fixed full-size window, and the
+    # engine exposes tensorfold:kv_cache_usage_perc{stream="N"} as that slot's
+    # fraction of its own window. Only in-use slots appear; missing slots are 0.
+    kv_slots = []
+    for match in re.finditer(
+        r'tensorfold:kv_cache_usage_perc\{stream="(\d+)"\}\s+([0-9.eE+-]+)', text
+    ):
+        try:
+            kv_slots.append({"slot": int(match.group(1)), "pct": round(float(match.group(2)) * 100, 1)})
+        except ValueError:
+            continue
+    kv_slots.sort(key=lambda s: s["slot"])
     finished = _gauge_values(text, "tensorfold:generation_tokens_total")
     live = _gauge_values(text, "tensorfold:generation_tokens_running")
     prompt_total = _gauge_values(text, "tensorfold:prompt_tokens_total")
@@ -765,6 +777,7 @@ def parse_tensorfold_metrics(text: str) -> dict | None:
         "running": int(round(sum(running))) if running else 0,
         "waiting": int(round(sum(waiting))) if waiting else 0,
         "kv_cache_pct": kv_pct,
+        "kv_slots": kv_slots or None,
         "kv_max_concurrency": None,
         "generation_tokens_total": gen_total,
         "prompt_tokens_total": sum(prompt_total) if prompt_total else None,
@@ -1318,6 +1331,7 @@ def read_engine_load(inference: dict | None) -> dict | None:
         "waiting": parsed["waiting"],
         "max": max_seqs,
         "kv_cache_pct": parsed.get("kv_cache_pct"),
+        "kv_slots": parsed.get("kv_slots"),
         "kv_max_concurrency": parsed.get("kv_max_concurrency"),
         "gen_tok_s": peak_s if peak_s is not None else instant_s,
         "gen_tok_s_2s": instant_s,

@@ -1681,6 +1681,23 @@ def require_roi_profile(recipe: dict[str, Any]) -> None:
             roimod.save_tags(tags)
 
 
+
+def set_recipe_favorite(profile_id: str, favorite: bool) -> dict[str, Any]:
+    """Pin a recipe to the top of the inference list."""
+    path = resolve_recipe_path(profile_id)
+    if path is None:
+        raise RuntimeError(f"unknown profile: {profile_id}")
+    recipe = load_yaml(path)
+    if favorite:
+        recipe["favorite"] = True
+    else:
+        recipe.pop("favorite", None)
+    recipe["updated_at"] = datetime.now(timezone.utc).isoformat()
+    save_recipe_file(path, recipe)
+    recipe["id"] = profile_id
+    return recipe
+
+
 def set_recipe_lifecycle(profile_id: str, lifecycle: str) -> dict[str, Any]:
     if lifecycle not in LIFECYCLE_VALID:
         raise RuntimeError(f"invalid lifecycle: {lifecycle}")
@@ -2114,6 +2131,8 @@ def classify_model(hay: str, slug: str) -> tuple[str, str, str]:
     variant = _variant_from_slug(slug)
 
     def qwen_ver() -> str:
+        if re.search(r"qwen\s*4|qwen4", h):
+            return "Qwen4"
         if re.search(r"qwen\s*3[\.\-_]?8|qwen3\.8|qwen38", h):
             return "Qwen3.8"
         if re.search(r"qwen\s*3[\.\-_]?6|qwen3\.6|qwen36|qwopus\s*3[\.\-_]?6", h):
@@ -2137,6 +2156,8 @@ def classify_model(hay: str, slug: str) -> tuple[str, str, str]:
     if re.search(r"qwen", h) and re.search(r"coder[\.\-_]?next", h):
         ver = qwen_ver()
         return "Qwen", ver if ver != "Qwen" else "Qwen3", "Coder Next"
+    if re.search(r"qwen[\.\-_]?4|qwen4", h):
+        return "Qwen", "Qwen4", variant
     if re.search(r"qwen|qwopus", h):
         return "Qwen", qwen_ver(), variant
     ornith = re.search(r"ornith[\.\-_]?(\d+\.\d+)", h)
@@ -2751,8 +2772,48 @@ def cmd_status() -> int:
     return 0
 
 
+def _tensorfold_down_env() -> dict[str, str]:
+    """Stop the TensorFold container that is actually serving.
+
+    The launcher defaults to the Qwen kit. A GLM (or other) recipe has its
+    own container name, and `down` has to hear that name or the model stays up.
+    """
+    names = _docker_ps_names()
+    ordered: list[str] = []
+    if STATE_FILE.is_file():
+        try:
+            profile_id = json.loads(STATE_FILE.read_text()).get("profile")
+        except (OSError, json.JSONDecodeError):
+            profile_id = None
+        if profile_id:
+            ordered.append(str(profile_id))
+    for profile_id in list_recipe_ids():
+        if profile_id in ordered:
+            continue
+        try:
+            recipe = load_recipe(profile_id)
+        except SystemExit:
+            continue
+        if recipe.get("engine") != "tensorfold":
+            continue
+        block = recipe.get("tensorfold")
+        container = block.get("container") if isinstance(block, dict) else None
+        if container and str(container) in names:
+            ordered.append(profile_id)
+    for profile_id in ordered:
+        try:
+            recipe = load_recipe(profile_id)
+        except SystemExit:
+            continue
+        if recipe.get("engine") != "tensorfold":
+            continue
+        return {"SPARK_TENSORFOLD_RECIPE": str(recipe_path(profile_id))}
+    return {}
+
+
 def cmd_down() -> int:
     errors = 0
+    tensorfold_env = _tensorfold_down_env()
     for script, args in (
         (SPARK_EUGR, ("down",)),
         (SPARK_LLAMA, ("down",)),
@@ -2763,7 +2824,8 @@ def cmd_down() -> int:
         (SPARK_TENSORFOLD, ("down",)),
     ):
         try:
-            run_script(script, *args)
+            env = tensorfold_env if script == SPARK_TENSORFOLD and tensorfold_env else None
+            run_script(script, *args, env=env)
         except subprocess.CalledProcessError:
             errors += 1
     clear_state()
@@ -3175,6 +3237,7 @@ def validate_history_profile(profile_id: str) -> str | None:
 
 
 _MODEL_FAMILY_RULES: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"qwen[\.\-_]?4|qwen4", re.I), "Qwen4"),
     (re.compile(r"qwen3[\.\-_]?coder[\.\-_]?next|qwen[\.\-_]?coder[\.\-_]?next", re.I), "Qwen3 Coder Next"),
     (re.compile(r"qwen3[\.\-_]?coder|qwen[\.\-_]?coder", re.I), "Qwen3 Coder"),
     (re.compile(r"qwen3[\.\-_]?6|qwen36|qwen3-6", re.I), "Qwen3.6"),
@@ -3273,6 +3336,7 @@ def recipe_public(
         "roi_profile": recipe.get("roi_profile") or "",
         "model_family": infer_model_family(recipe),
         "tags": recipe.get("tags") or [],
+        "favorite": bool(recipe.get("favorite")),
         "notes": (recipe.get("notes") or "").strip(),
     }
     out["context"] = ctxmod.context_public(recipe)
@@ -5098,6 +5162,19 @@ def api_dispatch(
             return 400, {"ok": False, "error": str(exc)}
         return 200, {"ok": True, "recipe": recipe_public(recipe)}
 
+    if route == "/api/inference/recipes/favorite":
+        if not body.get("confirm"):
+            return 400, {"ok": False, "error": "confirmation required"}
+        profile = str(body.get("profile", "")).strip()
+        try:
+            recipe = set_recipe_favorite(profile, bool(body.get("favorite")))
+        except RuntimeError as exc:
+            return 400, {"ok": False, "error": str(exc)}
+        pub = recipe_public(recipe)
+        pub["lifecycle"] = recipe.get("lifecycle")
+        pub["favorite"] = bool(recipe.get("favorite"))
+        return 200, {"ok": True, "recipe": pub}
+
     if route == "/api/inference/recipes/promote":
         if not body.get("confirm"):
             return 400, {"ok": False, "error": "confirmation required"}
@@ -5365,6 +5442,14 @@ def cmd_recipe(argv: list[str]) -> int:
             )
         recipe = scaffold_dflash2_recipe(argv[3])
         _print_scaffolded(recipe, "Scaffolded DFlash2 draft")
+        return 0
+    if sub == "favorite":
+        if len(argv) < 4:
+            raise SystemExit("usage: spark-inference recipe favorite <profile> [on|off]")
+        flag = argv[4] if len(argv) > 4 else "on"
+        on = flag not in ("off", "0", "false", "no")
+        recipe = set_recipe_favorite(argv[3], on)
+        print(f"{'Starred' if on else 'Unstarred'}: {recipe['id']}")
         return 0
     if sub == "testing":
         if len(argv) < 4:

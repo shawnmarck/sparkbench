@@ -25,9 +25,12 @@ See docs/reference/inference-stack.md .
 from __future__ import annotations
 
 import argparse
+import base64
+import io
 import importlib.util
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -241,6 +244,51 @@ def _session_usage(
     session["completion_tokens"] = completion
     if image:
         session["image_tokens"] = image
+
+
+_PURPOSE_LIMIT = 120
+_SECRET_RE = re.compile(
+    r"(?i)(?:bearer\s+)[A-Za-z0-9._\-]{8,}"
+    r"|(?:sk|rk|pk)-[A-Za-z0-9]{8,}"
+    r"|hf_[A-Za-z0-9]{8,}"
+    r"|AKIA[0-9A-Z]{8,}"
+    r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
+    r"|(?:api[_-]?key|token|password|secret|authorization)\s*[:=]\s*\S+"
+)
+_DATA_URL_RE = re.compile(r"data:[a-z0-9.+-]+/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]{8,}", re.I)
+
+
+def _redact_purpose(text: str, limit: int = _PURPOSE_LIMIT) -> str:
+    """One short line safe to keep on disk. Not the prompt."""
+    text = re.sub(r"\s+", " ", text).strip()
+    text = _DATA_URL_RE.sub("[image]", text)
+    text = _SECRET_RE.sub("[redacted]", text)
+    if not text or text == "[redacted]":
+        return ""
+    if len(text) > limit:
+        text = text[: limit - 1].rstrip() + "…"
+    return text
+
+
+def _purpose_from_payload(payload: dict[str, Any] | None) -> str:
+    """First user line only. System text and the rest of the transcript stay out."""
+    if not isinstance(payload, dict):
+        return ""
+    messages = payload.get("messages")
+    if isinstance(messages, list):
+        for msg in messages:
+            if not isinstance(msg, dict):
+                continue
+            if str(msg.get("role") or "") != "user":
+                continue
+            text = _redact_purpose(_message_text(msg.get("content")))
+            if text:
+                return text
+        return ""
+    prompt = payload.get("prompt")
+    if isinstance(prompt, str):
+        return _redact_purpose(prompt)
+    return ""
 
 
 def _message_text(content: Any) -> str:
@@ -475,7 +523,286 @@ def _inject_sparky_alias(
     return payload
 
 
+# TensorFold repeats a picture once the long edge nears its 1024-token vision
+# cap. A 1416px screenshot is counted twice and comes back as a tiled collage.
+# 896px stays one copy. SPARK_VISION_MAX_EDGE=0 turns the shrink off.
+_TENSORFOLD_VISION_MAX_EDGE = int(os.environ.get("SPARK_VISION_MAX_EDGE", "896"))
+
+
+def _fit_tensorfold_image_url(url: str, max_edge: int) -> str:
+    if not isinstance(url, str) or not url.startswith("data:image/") or ";base64" not in url:
+        return url
+    header, sep, payload_b64 = url.partition(",")
+    if not sep:
+        return url
+    try:
+        from PIL import Image, ImageOps
+
+        raw = base64.b64decode(payload_b64, validate=False)
+        with Image.open(io.BytesIO(raw)) as im:
+            im = ImageOps.exif_transpose(im)
+            if max(im.size) <= max_edge:
+                return url
+            im = im.convert("RGB")
+            im.thumbnail((max_edge, max_edge))
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=85)
+        encoded = base64.b64encode(buf.getvalue()).decode("ascii")
+        return f"data:image/jpeg;base64,{encoded}"
+    except Exception:
+        return url
+
+
+def _fit_tensorfold_images(payload: dict[str, Any]) -> dict[str, Any]:
+    """Shrink data-URL images so TensorFold's vision preprocessor keeps one copy."""
+    messages = payload.get("messages")
+    max_edge = _TENSORFOLD_VISION_MAX_EDGE
+    if max_edge <= 0 or not isinstance(messages, list):
+        return payload
+    changed = False
+    new_messages: list[Any] = []
+    for msg in messages:
+        if not isinstance(msg, dict) or not isinstance(msg.get("content"), list):
+            new_messages.append(msg)
+            continue
+        new_content: list[Any] = []
+        msg_changed = False
+        for part in msg["content"]:
+            if isinstance(part, dict) and part.get("type") == "image_url":
+                image_url = part.get("image_url")
+                if isinstance(image_url, str):
+                    fitted = _fit_tensorfold_image_url(image_url, max_edge)
+                    if fitted != image_url:
+                        part = dict(part)
+                        part["image_url"] = fitted
+                        msg_changed = True
+                elif isinstance(image_url, dict) and isinstance(image_url.get("url"), str):
+                    fitted = _fit_tensorfold_image_url(image_url["url"], max_edge)
+                    if fitted != image_url["url"]:
+                        image_url = dict(image_url)
+                        image_url["url"] = fitted
+                        part = dict(part)
+                        part["image_url"] = image_url
+                        msg_changed = True
+            new_content.append(part)
+        if msg_changed:
+            msg = dict(msg)
+            msg["content"] = new_content
+            changed = True
+        new_messages.append(msg)
+    if not changed:
+        return payload
+    payload = dict(payload)
+    payload["messages"] = new_messages
+    return payload
+
+
+# DeepSeek's image placeholder is one special token repeated across the vision grid.
+# This checkpoint often reads that grid as pale tiled text ("dim", "dème", "demi")
+# and then says the picture never arrived. The picture is in the request either way.
+# SPARK_VISION_PLACEHOLDER_NOTE=0 turns the reminder off.
+_TENSORFOLD_VISION_NOTE = (
+    "A picture in this request is real image input. The vision placeholder token is not text in the picture. "
+    "Do not describe it, quote it, or say the image failed to arrive. Read real words in the picture normally."
+)
+
+
+def _tensorfold_has_image(payload: dict[str, Any]) -> bool:
+    messages = payload.get("messages")
+    if not isinstance(messages, list):
+        return False
+    for msg in messages:
+        content = msg.get("content") if isinstance(msg, dict) else None
+        if not isinstance(content, list):
+            continue
+        for part in content:
+            if isinstance(part, dict) and part.get("type") in ("image_url", "image"):
+                return True
+    return False
+
+
+def _note_tensorfold_placeholder(payload: dict[str, Any]) -> dict[str, Any]:
+    """Tell the model the vision placeholder is not writing on the picture."""
+    if os.environ.get("SPARK_VISION_PLACEHOLDER_NOTE", "1") == "0":
+        return payload
+    if not _tensorfold_has_image(payload):
+        return payload
+    messages = payload.get("messages")
+    if not isinstance(messages, list):
+        return payload
+    if any(isinstance(msg, dict) and msg.get("content") == _TENSORFOLD_VISION_NOTE for msg in messages):
+        return payload
+    insert_at = 0
+    for i, msg in enumerate(messages):
+        if isinstance(msg, dict) and msg.get("role") == "system":
+            insert_at = i + 1
+            continue
+        break
+    updated = list(messages)
+    updated.insert(insert_at, {"role": "system", "content": _TENSORFOLD_VISION_NOTE})
+    payload = dict(payload)
+    payload["messages"] = updated
+    return payload
+
+
+def _stabilize_tensorfold_vision(payload: dict[str, Any]) -> dict[str, Any]:
+    """Keep image replies on the picture.
+
+    With sampling left at the server default, this checkpoint often describes its
+    own vision-token grid as garbled repeating text and says the picture never
+    arrived. Temperature 0 stays on the picture. A client that already asked for
+    a low temperature, such as the Frigate reviewer at 0.1, is left as it sent.
+    """
+    if not _tensorfold_has_image(payload):
+        return payload
+    raw = payload.get("temperature")
+    try:
+        current = float(raw) if raw is not None else None
+    except (TypeError, ValueError):
+        current = None
+    if current is not None and current <= 0.2:
+        return payload
+    payload = dict(payload)
+    payload["temperature"] = 0
+    return payload
+
+
+
+# OpenCode's bare "what is this image?" plus its tool list makes this checkpoint
+# read the vision-token grid and claim the upload failed. The sentence below stays
+# on the photograph. Specific questions are not rewritten. SPARK_VISION_GENERIC_REWRITE=0 disables it.
+_PHOTOGRAPH_ASK = "Describe this photograph in one sentence."
+_GENERIC_IMAGE_ASKS = frozenset({
+    "what can you tell me about this image",
+    "what can you tell me about this photo",
+    "what can you tell me about this picture",
+    "what can you tell me about this",
+    "what is this image",
+    "what is this photo",
+    "what is this picture",
+    "what's this image",
+    "what's this photo",
+    "what's this picture",
+    "what's this",
+    "what do you see",
+    "describe this image",
+    "describe this photo",
+    "describe this picture",
+    "describe the image",
+    "describe the picture",
+    "describe the photo",
+    "tell me about this image",
+    "tell me about this picture",
+    "tell me about this photo",
+    "tell me all about this image",
+})
+
+
+def _strip_image_labels(text: str) -> str:
+    out: list[str] = []
+    i = 0
+    lower = text.lower()
+    while i < len(text):
+        if lower.startswith("[image", i):
+            end = lower.find("]", i)
+            if end != -1 and lower[i + 6 : end].strip().isdigit():
+                i = end + 1
+                continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
+
+
+# A short "tell me about this image" question, however it is phrased. A coding
+# question that mentions a file, a bug, or a screenshot is left as the user sent it.
+_GENERIC_ASK_WORDS = frozenset({"tell", "describe", "see", "show", "look", "explain"})
+_GENERIC_ASK_TARGETS = frozenset({"image", "photo", "picture", "pic", "this"})
+_TASK_WORDS = frozenset({
+    "fix", "bug", "error", "code", "file", "function", "implement", "edit",
+    "patch", "refactor", "debug", "wrong", "screenshot", "diff", "compile",
+    "test", "stack", "line", "null", "exception",
+})
+
+
+def _is_generic_image_ask(text: str) -> bool:
+    cleaned = " ".join(_strip_image_labels(text).lower().split()).strip().rstrip("?.!")
+    if not cleaned or cleaned in _GENERIC_IMAGE_ASKS:
+        return True
+    if len(cleaned) > 90:
+        return False
+    words = set(cleaned.split())
+    if words & _TASK_WORDS:
+        return False
+    return bool(words & _GENERIC_ASK_WORDS and words & _GENERIC_ASK_TARGETS)
+
+
+def _rewrite_generic_tensorfold_ask(payload: dict[str, Any]) -> dict[str, Any]:
+    """Keep a bare image question on the photograph when tools are present.
+
+    Image requests without tools, including the Frigate reviewer, are unchanged.
+    """
+    if os.environ.get("SPARK_VISION_GENERIC_REWRITE", "1") == "0":
+        return payload
+    if not _tensorfold_has_image(payload):
+        return payload
+    tools = payload.get("tools")
+    if not isinstance(tools, list) or not tools:
+        return payload
+    messages = payload.get("messages")
+    if not isinstance(messages, list):
+        return payload
+    texts: list[str] = []
+    for msg in messages:
+        if not isinstance(msg, dict) or msg.get("role") != "user":
+            continue
+        content = msg.get("content")
+        if isinstance(content, str):
+            texts.append(content)
+        elif isinstance(content, list):
+            for part in content:
+                if isinstance(part, dict) and part.get("type") == "text" and isinstance(part.get("text"), str):
+                    texts.append(part["text"])
+    if len(texts) != 1 or not _is_generic_image_ask(texts[0]):
+        return payload
+    updated: list[Any] = []
+    replaced = False
+    for msg in messages:
+        if replaced or not isinstance(msg, dict) or msg.get("role") != "user":
+            updated.append(msg)
+            continue
+        content = msg.get("content")
+        msg = dict(msg)
+        if isinstance(content, str):
+            msg["content"] = _PHOTOGRAPH_ASK
+            replaced = True
+        elif isinstance(content, list):
+            new_content = []
+            for part in content:
+                if (
+                    not replaced
+                    and isinstance(part, dict)
+                    and part.get("type") == "text"
+                    and isinstance(part.get("text"), str)
+                ):
+                    part = dict(part)
+                    part["text"] = _PHOTOGRAPH_ASK
+                    replaced = True
+                new_content.append(part)
+            msg["content"] = new_content
+        updated.append(msg)
+    if not replaced:
+        return payload
+    payload = dict(payload)
+    payload["messages"] = updated
+    return payload
+
+
 def _normalize_chat_payload(payload: dict[str, Any], engine: str | None) -> dict[str, Any]:
+    if (engine or "").lower() == "tensorfold":
+        payload = _fit_tensorfold_images(payload)
+        payload = _note_tensorfold_placeholder(payload)
+        payload = _stabilize_tensorfold_vision(payload)
+        payload = _rewrite_generic_tensorfold_ask(payload)
     if not _needs_qwen_message_normalization(engine, str(payload.get("model") or "")):
         return payload
     messages = payload.get("messages")
@@ -598,11 +925,13 @@ class Handler(BaseHTTPRequestHandler):
         port, served, prof, engine = self._intended_identity(port, served, prof, active)
         model = ""
         is_stream = False
+        purpose = ""
         try:
             payload = json.loads(body) if body else {}
             if isinstance(payload, dict):
                 model = str(payload.get("model", "")).strip()
                 is_stream = bool(payload.get("stream", False))
+                purpose = _purpose_from_payload(payload)
         except (json.JSONDecodeError, TypeError):
             pass
         requested = (requested_model or model or "").strip()
@@ -629,6 +958,8 @@ class Handler(BaseHTTPRequestHandler):
             "stream": is_stream,
             "status": "",
         }
+        if purpose:
+            session["purpose"] = purpose
         roi = ""
         try:
             roi = roimod.effective_tags().get(str(prof or "").strip()) or ""

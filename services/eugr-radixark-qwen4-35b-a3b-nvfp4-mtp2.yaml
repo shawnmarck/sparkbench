@@ -1,0 +1,25 @@
+recipe_version: '1'
+name: radixark-qwen4-35b-a3b-nvfp4-mtp2
+description: "Qwen4 35B A3B RadixArk NVFP4 \xB7 MTP-3 \xB7 prefix cache \xB7 vision\
+  \ \xB7 NVFP4 KV"
+model: qwen4-35b-a3b-nvfp4-mtp
+container: vllm/vllm-openai:qwen4
+env:
+  VLLM_USE_RUST_FRONTEND: '1'
+defaults:
+  port: 8000
+  host: 0.0.0.0
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.62
+  max_model_len: 262144
+  max_num_seqs: 8
+  max_num_batched_tokens: 8192
+command: "vllm serve /models/radixark/qwen4-35b-a3b-nvfp4 \\\n  --host {host} \\\n\
+  \  --port {port} \\\n  --served-model-name RadixArk/Qwen4-35B-A3B-NVFP4 \\\n  --tensor-parallel-size\
+  \ {tensor_parallel} \\\n  --trust-remote-code \\\n  --quantization modelopt \\\n\
+  \  --kv-cache-dtype fp8 \\\n  --attention-config.indexer_kv_dtype fp8 \\\n  --enable-prefix-caching\
+  \ \\\n  --max-model-len {max_model_len} \\\n  --max-num-seqs {max_num_seqs} \\\n\
+  \  --engram-config '{{\"disk_offload\":true}}' \\\n  --max-num-batched-tokens {max_num_batched_tokens}\
+  \ \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen4 \\\n  --reasoning-parser\
+  \ qwen4 \\\n  --speculative-config '{{\"method\": \"mtp\", \"num_speculative_tokens\"\
+  : 2, \"index_share_for_mtp_iteration\": true}}'\n"

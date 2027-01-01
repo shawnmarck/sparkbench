@@ -13,8 +13,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +38,11 @@ SPARKY_ALIAS_IDS = frozenset({"sparky", "sparky-think", "sparky-fast"})
 JSONL_PATH: Path = ROOT / "run" / "inference-activity.jsonl"
 USAGE_PATH: Path = ROOT / "run" / "inference-usage.json"
 PRICING_PATH: Path = ROOT / "run" / "inference-pricing.json"
+# Host-local. One redacted line per grouped session. Never commit this file.
+SESSIONS_PATH: Path = ROOT / "run" / "activity-sessions.json"
+SESSION_GAP_S = 20 * 60
+SESSION_KEEP = 400
+PURPOSE_LIMIT = 120
 ACTIVE_TTL = 300  # 5 min
 CLEANUP_INTERVAL = 60
 DOCKER_IP_TTL = 30.0
@@ -170,6 +177,37 @@ def _resolve_app(row: dict[str, Any], ip_map: dict[str, str]) -> str:
         return app
     ip = str(row.get("client_ip") or "").strip()
     return ip_map.get(ip) or app
+
+
+_SECRET_RE = re.compile(
+    r"(?i)(?:bearer\s+)[A-Za-z0-9._\-]{8,}"
+    r"|(?:sk|rk|pk)-[A-Za-z0-9]{8,}"
+    r"|hf_[A-Za-z0-9]{8,}"
+    r"|AKIA[0-9A-Z]{8,}"
+    r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
+    r"|(?:api[_-]?key|token|password|secret|authorization)\s*[:=]\s*\S+"
+)
+_DATA_URL_RE = re.compile(r"data:[a-z0-9.+-]+/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]{8,}", re.I)
+_SESSIONS_LOCK = threading.Lock()
+
+
+def redact_purpose(text: str, limit: int = PURPOSE_LIMIT) -> str:
+    """Shorten and strip secrets. Used on the way into the host-local index."""
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    text = _DATA_URL_RE.sub("[image]", text)
+    text = _SECRET_RE.sub("[redacted]", text)
+    if not text or text == "[redacted]":
+        return ""
+    if len(text) > limit:
+        text = text[: limit - 1].rstrip() + "…"
+    return text
+
+
+def _fallback_purpose(app: str, profile: str) -> str:
+    label = app if app not in ("", "unknown", "?") else "Requests"
+    if profile:
+        return f"{label} · {profile}"
+    return label
 
 
 def _parse_ts(ts: str) -> float:
@@ -1236,6 +1274,130 @@ def read_jsonl() -> tuple[list[dict[str, Any]], bool]:
         return rows, False
 
 
+def _session_public(row: dict[str, Any]) -> dict[str, Any]:
+    """Fields the portal may show. No client address, no raw prompt."""
+    return {
+        "id": row.get("id") or "",
+        "started_at": row.get("started_at") or "",
+        "ended_at": row.get("ended_at") or "",
+        "app": row.get("app") or "unknown",
+        "profile": row.get("profile") or "",
+        "model": row.get("model") or "",
+        "requests": int(row.get("requests") or 0),
+        "prompt_tokens": int(row.get("prompt_tokens") or 0),
+        "completion_tokens": int(row.get("completion_tokens") or 0),
+        "purpose": redact_purpose(str(row.get("purpose") or "")),
+        "purpose_source": row.get("purpose_source") or "fallback",
+    }
+
+
+def _load_session_index() -> dict[str, dict[str, Any]]:
+    if not SESSIONS_PATH.is_file():
+        return {}
+    try:
+        data = json.loads(SESSIONS_PATH.read_text())
+    except (OSError, json.JSONDecodeError):
+        return {}
+    items = data.get("sessions") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    for item in items:
+        if isinstance(item, dict) and item.get("id"):
+            out[str(item["id"])] = item
+    return out
+
+
+def _save_session_index(items: list[dict[str, Any]]) -> None:
+    SESSIONS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"sessions": [_session_public(item) for item in items]}
+    tmp = SESSIONS_PATH.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, separators=(",", ":")))
+    os.replace(tmp, SESSIONS_PATH)
+
+
+def group_activity_sessions(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Fold gateway requests into conversations. Same app, client, and profile, 20 min gap."""
+    ordered = sorted(rows, key=lambda row: _parse_ts(str(row.get("at") or "")))
+    grouped: list[dict[str, Any]] = []
+    open_by_key: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+    for row in ordered:
+        ts = _parse_ts(str(row.get("at") or ""))
+        if ts <= 0:
+            continue
+        app = str(row.get("app") or "unknown")
+        profile = str(row.get("profile") or "")
+        client = str(row.get("client_ip") or "")
+        key = (app, client, profile)
+        current = open_by_key.get(key)
+        if current is None or ts - float(current["_last_ts"]) > SESSION_GAP_S:
+            current = {
+                "id": str(row.get("id") or ""),
+                "started_at": row.get("at") or "",
+                "ended_at": row.get("at") or "",
+                "app": app,
+                "profile": profile,
+                "model": str(row.get("model") or ""),
+                "requests": 0,
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "purpose": "",
+                "purpose_source": "fallback",
+                "_last_ts": ts,
+            }
+            if not current["id"]:
+                digest = hashlib.sha256(f"{app}|{profile}|{row.get('at')}".encode()).hexdigest()
+                current["id"] = digest[:16]
+            grouped.append(current)
+            open_by_key[key] = current
+        current["ended_at"] = row.get("at") or current["ended_at"]
+        current["_last_ts"] = ts
+        current["requests"] += 1
+        try:
+            current["prompt_tokens"] += int(row.get("prompt_tokens") or 0)
+        except (TypeError, ValueError):
+            pass
+        try:
+            current["completion_tokens"] += int(row.get("completion_tokens") or 0)
+        except (TypeError, ValueError):
+            pass
+        if row.get("model"):
+            current["model"] = str(row.get("model"))
+        if not current["purpose"]:
+            purpose = redact_purpose(str(row.get("purpose") or ""))
+            if purpose:
+                current["purpose"] = purpose
+                current["purpose_source"] = "message"
+
+    for item in grouped:
+        item.pop("_last_ts", None)
+        if not item["purpose"]:
+            item["purpose"] = _fallback_purpose(str(item["app"]), str(item["profile"]))
+            item["purpose_source"] = "fallback"
+    return grouped
+
+
+def list_activity_sessions(rows: list[dict[str, Any]], limit: int = 80) -> dict[str, Any]:
+    """Merge this log with the host-local index so a rolled-off line can still show."""
+    limit = max(1, min(int(limit or 80), 200))
+    fresh = group_activity_sessions(rows)
+    with _SESSIONS_LOCK:
+        stored = _load_session_index()
+        for item in fresh:
+            prev = stored.get(item["id"])
+            if prev and prev.get("purpose_source") == "message" and prev.get("purpose"):
+                item["purpose"] = prev["purpose"]
+                item["purpose_source"] = "message"
+            stored[item["id"]] = item
+        merged = sorted(stored.values(), key=lambda item: str(item.get("started_at") or ""))
+        if len(merged) > SESSION_KEEP:
+            merged = merged[-SESSION_KEEP:]
+        _save_session_index(merged)
+    newest = list(reversed(merged))[:limit]
+    return {"sessions": [_session_public(item) for item in newest]}
+
+
 def compute_stats(window: str = "24h") -> dict[str, Any]:
     now = time.time()
     with _STATS_CACHE_LOCK:
@@ -1309,7 +1471,11 @@ def compute_stats(window: str = "24h") -> dict[str, Any]:
 
     recent_list = [r for r in resolved_rows if _parse_ts(r.get("at", "")) > cutoff]
     recent_list.sort(key=lambda r: r.get("at", ""), reverse=True)
-    recent = [_decorate_session(r) for r in recent_list[:20]]
+    recent = []
+    for row in recent_list[:20]:
+        item = _decorate_session(row)
+        item.pop("purpose", None)
+        recent.append(item)
 
     avg_tok_s = 0.0
     if tok_s_values:
@@ -1407,6 +1573,17 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, build_ledger(profile, grain))
             except Exception as exc:
                 self._json(500, {"error": str(exc)})
+            return
+        if path == "/api/activity/sessions":
+            try:
+                limit = int(params.get("limit") or 80)
+            except (TypeError, ValueError):
+                limit = 80
+            try:
+                rows, _ok = read_jsonl()
+                self._json(200, list_activity_sessions(rows, limit))
+            except Exception:
+                self._json(500, {"error": "session list failed"})
             return
         if path != "/api/activity":
             self.send_error(404)

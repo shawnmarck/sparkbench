@@ -33,14 +33,15 @@ export function CommandPalette({ live, onSwitch, onStop }) {
     const query = q.trim().toLowerCase()
     const recipeHits = (live.recipes || [])
       .filter((r) => {
-        if (!query) return false
-        const hay = `${r.name || ''} ${r.id || ''} ${r.engine || ''} ${r.multimodal?.vision ? 'vision' : ''}`.toLowerCase()
+        if (!query) return Boolean(r.favorite)
+        const hay = `${r.name || ''} ${r.id || ''} ${r.engine || ''} ${r.favorite ? 'star' : ''} ${r.multimodal?.vision ? 'vision' : ''}`.toLowerCase()
         return hay.includes(query)
       })
+      .sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0))
       .slice(0, 8)
       .map((r) => ({
         id: `serve-${r.id}`,
-        label: `Serve ${r.name || r.id}`,
+        label: `${r.favorite ? '★ ' : ''}Serve ${r.name || r.id}`,
         hint: r.id,
         kind: 'switch',
         profile: r,

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { EngineLogDock } from '../components/EngineLog.jsx'
 import { Leaderboard } from '../components/Leaderboard.jsx'
 import { LoadMeter } from '../components/LoadMeter.jsx'
-import { getInferenceContext, setRecipeLifecycle } from '../lib/api.js'
+import { getInferenceContext, setRecipeFavorite, setRecipeLifecycle } from '../lib/api.js'
 import {
   benchMethodLabel,
   engineLabel,
@@ -160,6 +160,9 @@ function missing(v) {
 }
 
 function cmpRows(a, b, sort) {
+  const af = a.favorite ? 1 : 0
+  const bf = b.favorite ? 1 : 0
+  if (af !== bf) return bf - af
   const av = sortVal(a, sort.key)
   const bv = sortVal(b, sort.key)
   if (missing(av) && missing(bv)) return String(a.id || '').localeCompare(String(b.id || ''))
@@ -263,6 +266,9 @@ function extreme(recipes, sort) {
 }
 
 function cmpNodes(a, b, sort) {
+  const af = collect(a).some((r) => r.favorite) ? 1 : 0
+  const bf = collect(b).some((r) => r.favorite) ? 1 : 0
+  if (af !== bf) return bf - af
   const byLabel = a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' })
   if (sort.key === 'recipe') return sort.dir === 'desc' ? -byLabel : byLabel
   const av = extreme(collect(a), sort)
@@ -291,7 +297,8 @@ function flatten(map, sort, open) {
       mix[lc] = (mix[lc] || 0) + 1
     }
     const isOpen = open.has(node.key)
-    out.push({ type: 'group', node, count, isOpen, best, mix })
+    const starred = all.some((r) => r.favorite)
+    out.push({ type: 'group', node, count, isOpen, best, mix, starred })
     if (!isOpen) continue
     if (node.recipes.length) {
       const recipes = [...node.recipes].sort((a, b) => cmpRows(a, b, sort))
@@ -338,6 +345,7 @@ export function InferencePage({ live, actions }) {
   const activeId = active?.id
   const [q, setQ] = useState(boot.q)
   const [life, setLife] = useState(boot.life)
+  const [starsOnly, setStarsOnly] = useState(false)
   const [enginesOn, setEnginesOn] = useState(boot.engines)
   const [switchable, setSwitchable] = useState(boot.switchable)
   const [modesOn, setModesOn] = useState(boot.modes)
@@ -380,6 +388,7 @@ export function InferencePage({ live, actions }) {
   const rows = useMemo(() => {
     const query = q.trim().toLowerCase()
     return recipes.filter((r) => {
+      if (starsOnly && !r.favorite) return false
       if (switchable && r.switchable === false) return false
       if (life !== 'all' && (r.lifecycle || 'works') !== life) return false
       if (enginesOn.length && !enginesOn.includes(r.engine)) return false
@@ -387,7 +396,7 @@ export function InferencePage({ live, actions }) {
       if (!query) return true
       return haystack(r).includes(query)
     })
-  }, [recipes, q, life, enginesOn, switchable, modesOn])
+  }, [recipes, q, life, starsOnly, enginesOn, switchable, modesOn])
 
   const { tree, paths } = useMemo(() => buildTree(rows, groupBy), [rows, groupBy])
   const treeKeys = useMemo(() => (groupBy === 'flat' ? [] : allKeys(tree)), [tree, groupBy])
@@ -551,6 +560,7 @@ export function InferencePage({ live, actions }) {
   function clearFilters() {
     setQ('')
     setLife('all')
+    setStarsOnly(false)
     setEnginesOn([])
     setSwitchable(true)
     setModesOn([])
@@ -563,6 +573,22 @@ export function InferencePage({ live, actions }) {
   function serveSelected(recipe = selected) {
     if (!recipe) return
     actions?.askSwitch(recipe, launchPayload(recipe.id === selected?.id ? launch : null))
+  }
+
+  async function toggleStar(recipe, event) {
+    event?.stopPropagation()
+    if (!recipe?.id) return
+    setLifeBusy(true)
+    setLifeMsg(null)
+    try {
+      await setRecipeFavorite(recipe.id, !recipe.favorite)
+      setLifeMsg({ ok: true, text: recipe.favorite ? `Unstarred ${recipe.id}` : `Starred ${recipe.id}` })
+      live.refresh?.()
+    } catch (err) {
+      setLifeMsg({ ok: false, text: err.message || 'star failed' })
+    } finally {
+      setLifeBusy(false)
+    }
   }
 
   async function cycleLife(kind) {
@@ -679,6 +705,13 @@ export function InferencePage({ live, actions }) {
                 onKeyDown={(e) => { if (e.key === 'Escape') setQ('') }}
                 placeholder="Filter by family, lab, quant…  ( / )"
               />
+              <button
+                type="button"
+                className={`btn${starsOnly ? ' primary' : ''}`}
+                onClick={() => setStarsOnly((v) => !v)}
+              >
+                Stars
+              </button>
               <select className="field" value={life} onChange={(e) => setLife(e.target.value)}>
                 <option value="all">All lifecycle</option>
                 {lifeChoices.map((name) => (
@@ -805,6 +838,7 @@ export function InferencePage({ live, actions }) {
                               onClick={() => toggleGroup(node.key)}
                             >
                               <span className="caret">{isOpen ? '▾' : '▸'}</span>
+                              {row.starred ? <span className="star on" aria-hidden="true">★</span> : null}
                               {node.label}
                               <span className="pick-count">{count}</span>
                               {row.best != null ? <span className="grp-best">· {fmtTokS(row.best)} tok/s</span> : null}
@@ -842,6 +876,16 @@ export function InferencePage({ live, actions }) {
                       >
                         <td title={r.id} style={{ paddingLeft: `${0.6 + row.depth * 0.85}rem` }}>
                           <div className="pid">
+                            <button
+                              type="button"
+                              className={`star${r.favorite ? ' on' : ''}`}
+                              aria-pressed={r.favorite ? 'true' : 'false'}
+                              aria-label={r.favorite ? 'Unstar recipe' : 'Star recipe'}
+                              disabled={lifeBusy}
+                              onClick={(event) => toggleStar(r, event)}
+                            >
+                              {r.favorite ? '★' : '☆'}
+                            </button>
                             {ident(r).lab}
                             {r.id === activeId ? <span className="live-tag">live</span> : null}
                             {marks.map((mark) => <span key={mark} className="mod-tag">{mark}</span>)}
@@ -950,7 +994,19 @@ export function InferencePage({ live, actions }) {
                   ) : null}
                   <div>
                     <dt>Lifecycle</dt>
-                    <dd>{selected.lifecycle || 'works'}</dd>
+                    <dd>
+                      <span className={`life-dot ${lc}`} />
+                      {lc}
+                      <button
+                        type="button"
+                        className={`star${selected.favorite ? ' on' : ''}`}
+                        aria-pressed={selected.favorite ? 'true' : 'false'}
+                        disabled={lifeBusy}
+                        onClick={(event) => toggleStar(selected, event)}
+                      >
+                        {selected.favorite ? '★ starred' : '☆ star'}
+                      </button>
+                    </dd>
                   </div>
                   {selected.tier ? (
                     <div>

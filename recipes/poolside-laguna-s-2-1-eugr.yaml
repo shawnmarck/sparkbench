@@ -3,7 +3,7 @@ name: Laguna S 2.1 NVFP4 (eugr, no DFlash)
 inventory_path: poolside/laguna-s-2.1
 engine: eugr
 tier: heavy
-lifecycle: testing
+lifecycle: works
 served_name: laguna-s-2.1
 port: 8000
 tags:
@@ -30,5 +30,6 @@ context:
       label: PBM ladder fit (108k)
       ctx: 108192
       kv: fp8
-notes: Baseline Laguna S 2.1 NVFP4 without DFlash — comparison recipe (golden remains
-  poolside-laguna-s-2-1-dflash-eugr). PBM 4k/50k/100k = 18.9/11.7/9.4 tok/s (2026-07-23).
+notes: "Baseline Laguna S 2.1 NVFP4 without DFlash \u2014 comparison recipe (golden\
+  \ remains poolside-laguna-s-2-1-dflash-eugr). PBM 4k/50k/100k = 18.9/11.7/9.4 tok/s\
+  \ (2026-07-23)."

@@ -15,10 +15,10 @@ One CLI, one box, no cloud.
 </div>
 
 <p align="center">
-  <img src="docs/assets/sparkbench-demo.gif" width="820" alt="SparkBench portal: Inference, Models, and Explore tabs in action">
+  <img src="docs/assets/sparkbench-portal.png" width="820" alt="SparkBench portal home: live serve, recipe, and token activity">
 </p>
 
-<p align="center"><sub>Portal: switch profiles, browse models, explore Hugging Face. <a href="docs/assets/RECORDING.md">Record CLI / install demos</a></sub></p>
+<p align="center"><sub>Portal home: what is serving, the loaded recipe, and token activity. <a href="docs/assets/RECORDING.md">Record CLI / install demos</a></sub></p>
 
 ---
 
@@ -26,7 +26,7 @@ One CLI, one box, no cloud.
 
 SparkBench is a self-hosted dashboard and inference control plane for a single DGX Spark. One CLI covers the loop from Hugging Face to a serving profile:
 
-- **Portal**: System, Models, Explore, Inference, and Benchmaster
+- **Portal**: Home, Inference, Engine log, Benchmaster, Activity, Hardware, Explore, and Models
 - **Three engines**: vLLM (eugr), llama.cpp, ds4 (DeepSeek V4 Flash). One GPU at a time.
 - **Model Lab**: Auto-scaffold recipes from weights, mark testing, bench, promote
 - **Benchmarks**: Bench v2 (verify gate), PBM 4k/50k/100k ladder (site display)
@@ -173,7 +173,7 @@ OpenAI-compatible gateway: `http://sparky:9000/v1`. Prefer model `sparky` (or `s
 | Define   | Models → scaffold | `scaffold_auto`, `recipes/drafts/`     |
 | Validate | Inference         | `spark inference`, bench v2 / PBM      |
 | Promote  | Models → promote  | `recipes/` + `inference-profiles.yaml` |
-| Operate  | System            | Gateway `:9000`, activity widget       |
+| Operate  | Home              | Gateway `:9000`, activity              |
 | Sweep    | Benchmaster       | perf_sweep, ctx ladder, intel eval     |
 
 Recipes are auto-scaffolded from weights and Hugging Face metadata. Hand-write YAML only when the router cannot (MoE, multimodal, DFlash, ds4, MTP).

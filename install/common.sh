@@ -47,8 +47,15 @@ maybe_write_nginx_portal_site() {
   write_nginx_portal_site
 }
 
+# Rewrites the portal site. Local routes belong in /etc/nginx/spark-portal.d/*.conf,
+# which the site includes. A site that would change is backed up first, and put
+# back if nginx rejects the new one.
 write_nginx_portal_site() {
-  cat > /etc/nginx/sites-available/spark-portal <<NGINX
+  local site=/etc/nginx/sites-available/spark-portal
+  local backup="" new
+  mkdir -p /etc/nginx/spark-portal.d
+  new="$(mktemp)"
+  cat > "${new}" <<NGINX
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
@@ -174,11 +181,28 @@ server {
         rewrite ^/v2/?(.*)\$ /\$1 permanent;
     }
 
+    # Local additions, kept across installs
+    include /etc/nginx/spark-portal.d/*.conf;
+
     location / {
         try_files \$uri \$uri/ /index.html;
     }
 }
 NGINX
-  nginx -t
+  if [[ -f "${site}" ]] && ! cmp -s "${new}" "${site}"; then
+    backup="${site}.bak.$(date +%Y%m%d-%H%M%S)"
+    cp -p "${site}" "${backup}"
+    echo "NOTE: nginx portal site changed. The old one is ${backup}"
+    echo "      Move any local routes into /etc/nginx/spark-portal.d/*.conf"
+  fi
+  install -m 644 "${new}" "${site}"
+  rm -f "${new}"
+  if ! nginx -t; then
+    if [[ -n "${backup}" ]]; then
+      cp -p "${backup}" "${site}"
+      echo "ERROR: nginx rejected the new portal site, so the old one was put back" >&2
+    fi
+    return 1
+  fi
   systemctl reload nginx
 }

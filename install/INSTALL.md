@@ -13,7 +13,7 @@ Env overrides (optional): `SPARK_ROOT`, `SPARK_STAGING`, `SPARK_USER`, `SPARK_HO
 
 Host identity: copy `install/host.env.example` → `/etc/spark/host.env` or `/opt/spark/host.env` (gitignored). Or run `spark-install bootstrap`.
 
-Bundled targets (`core`, `gateway`) set `SPARK_INSTALL_BATCH=1` so modules defer nginx rewrites; the orchestrator calls `write_nginx_portal_site` once at the end.
+Bundled targets (`core`, `gateway`) set `SPARK_INSTALL_BATCH=1` so modules defer nginx rewrites; the orchestrator calls `write_nginx_portal_site` once at the end. Put your own routes in `/etc/nginx/spark-portal.d/*.conf`; the portal site includes them, and a re-run leaves them alone. If a re-run changes the site file, the old one is kept next to it as `spark-portal.bak.<time>`.
 
 ## Orchestrator targets
 

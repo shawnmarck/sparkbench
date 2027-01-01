@@ -41,6 +41,8 @@ apt-get update -qq
 apt-get install -y -qq nginx rsync
 
 echo "==> Configuring nginx portal"
+# Bootstrap site for a first install only. write_nginx_portal_site owns it after that.
+if [[ ! -f /etc/nginx/sites-available/spark-portal ]]; then
 cat > /etc/nginx/sites-available/spark-portal <<NGINX
 server {
     listen 80 default_server;
@@ -55,6 +57,7 @@ server {
     }
 }
 NGINX
+fi
 
 ln -sfn /etc/nginx/sites-available/spark-portal /etc/nginx/sites-enabled/spark-portal
 rm -f /etc/nginx/sites-enabled/default

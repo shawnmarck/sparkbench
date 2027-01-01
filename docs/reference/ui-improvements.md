@@ -4,21 +4,24 @@ The Sparky portal is a static nginx site on :80. The React app (`portal-v2/`, bu
 
 LAN-trusted. Do not expose :80 to the WAN.
 
-## Tabs
+## Pages
 
-| Tab | URL | What it does |
-|-----|-----|----------------|
-| System | `/` | GPU, health, client activity, usage counters |
-| Models | `/#models` or `/models.html` | Inventory grid, Model Lab, verify, fetch |
-| Explore | `/#explore` | Hugging Face search, trending, download queue |
-| Inference | `/#inference` | Active profile, switch, logs, engine filter, eugr upgrade banner |
-| Benchmaster | `/#benchmaster` | Overnight perf / intel queue |
+| Page | URL | What it does |
+|------|-----|----------------|
+| Home | `/` | Live serve, recipe, lifetime tokens, activity calendar |
+| Inference | `/inference` | Active profile, recipe picker, switch, stop |
+| Engine log | `/inference/log` | Engine log for the loaded profile |
+| Benchmaster | `/benchmaster` | Overnight perf / intel queue |
+| Activity | `/activity` | Client activity and usage |
+| Hardware | `/hardware` | GPU, memory, storage, host health |
+| Explore | `/explore` | Hugging Face search, trending, download queue |
+| Models | `/models` | Inventory grid, Model Lab, verify, fetch |
 
 Optional nav buttons (if those services are installed):
 
 | Button | Port | Notes |
 |--------|------|-------|
-| Hermes | :9119 | Agent UI |
+| Hermes | `/hermes/` | Agent UI |
 | Chat | :3000 | Open WebUI |
 | Netdata | :19999 | Host metrics |
 

@@ -1,10 +1,10 @@
 # Recording demo assets
 
-SparkBench ships one portal GIF in the repo. CLI and install recordings convert better on launch — capture these on a real Spark box.
+SparkBench ships one portal screenshot in the repo. CLI and install recordings convert better on launch — capture these on a real Spark box.
 
 ## Portal (done)
 
-`docs/assets/sparkbench-demo.gif` — System, Models, Explore, Inference. Re-record when the UI changes materially (Benchmaster is a later tab).
+`docs/assets/sparkbench-portal.png` — current portal home: sidebar, live serve, recipe, and token activity. Replace it when the UI changes materially. The older `sparkbench-demo.gif` is the previous tabbed UI.
 
 ## CLI session (recommended)
 

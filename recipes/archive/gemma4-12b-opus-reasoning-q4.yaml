@@ -1,0 +1,133 @@
+id: gemma4-12b-opus-reasoning-q4
+name: Gemma 4 12B Opus Reasoning Q4
+catalog_id: yuxinlu1/gemma-4-12b-opus-reasoning-gguf
+inventory_path: yuxinlu1/gemma-4-12b-opus-reasoning
+engine: llamacpp
+tier: fast
+model: /models/yuxinlu1/gemma-4-12b-opus-reasoning/gguf/gemma4-opus48-Q4_K_M.gguf
+served_name: gemma4-12b-opus-reasoning-q4
+port: 8081
+tags:
+- testing
+- reasoning
+- llamacpp
+- golden
+llamacpp_args:
+- -ngl
+- '999'
+- -fa
+- '1'
+- --no-mmap
+- -c
+- '32768'
+notes: "yuxinlu1 Gemma 4 12B IT fine-tune with Claude 4.6\u20134.8 Opus reasoning\
+  \ style.\nQ4_K_M ~7GB. MTP sidecars available in HF repo if speculative decode is\
+  \ wanted later.\n"
+lifecycle: works
+context:
+  default: 32768
+  native: 32768
+  kv_default: q8_0
+  presets:
+    golden:
+      label: Golden max fit
+      ctx: 32768
+      kv: q8_0
+  bench_matrix:
+    version: '1.0'
+    fill_ratio: 0.75
+    updated_at: '2026-06-27T17:45:21.440768+00:00'
+    golden_cell:
+      ctx: 32768
+      kv: q8_0
+      tok_s: 17.3
+      tool_ok: true
+      method: bench-agent-v2
+      bench_standard: '2.0'
+      fill_target: 14745
+    kv_sweep:
+    - ctx: 32768
+      kv: q8_0
+      fill_target: 18432
+      fill_ratio: 0.75
+      status: ok
+      loaded_ctx: 32768
+      tok_s: 14.3
+      fill_estimated: 18707
+      prefill_prompt_tokens: 14614
+      decode_tokens: 954
+      decode_elapsed_s: 66.75
+      tool_ok: true
+      method: bench-agent-v2
+    - ctx: 32768
+      kv: q4_0
+      fill_target: 18432
+      fill_ratio: 0.75
+      status: ok
+      loaded_ctx: 32768
+      tok_s: 14.8
+      fill_estimated: 18707
+      prefill_prompt_tokens: 14614
+      decode_tokens: 970
+      decode_elapsed_s: 65.64
+      tool_ok: true
+      method: bench-agent-v2
+    - ctx: 32768
+      kv: f16
+      fill_target: 18432
+      fill_ratio: 0.75
+      status: ok
+      loaded_ctx: 32768
+      tok_s: 14.9
+      fill_estimated: 18707
+      prefill_prompt_tokens: 14614
+      decode_tokens: 886
+      decode_elapsed_s: 59.46
+      tool_ok: true
+      method: bench-agent-v2
+  kv_sweep:
+    version: '1.0'
+    tested_at: '2026-06-27T17:45:21.434323+00:00'
+    golden_ctx: 32768
+    fill_ratio: 0.75
+    results:
+    - ctx: 32768
+      kv: q8_0
+      fill_target: 18432
+      fill_ratio: 0.75
+      status: ok
+      loaded_ctx: 32768
+      tok_s: 14.3
+      fill_estimated: 18707
+      prefill_prompt_tokens: 14614
+      decode_tokens: 954
+      decode_elapsed_s: 66.75
+      tool_ok: true
+      method: bench-agent-v2
+    - ctx: 32768
+      kv: q4_0
+      fill_target: 18432
+      fill_ratio: 0.75
+      status: ok
+      loaded_ctx: 32768
+      tok_s: 14.8
+      fill_estimated: 18707
+      prefill_prompt_tokens: 14614
+      decode_tokens: 970
+      decode_elapsed_s: 65.64
+      tool_ok: true
+      method: bench-agent-v2
+    - ctx: 32768
+      kv: f16
+      fill_target: 18432
+      fill_ratio: 0.75
+      status: ok
+      loaded_ctx: 32768
+      tok_s: 14.9
+      fill_estimated: 18707
+      prefill_prompt_tokens: 14614
+      decode_tokens: 886
+      decode_elapsed_s: 59.46
+      tool_ok: true
+      method: bench-agent-v2
+promoted_at: '2026-06-26T08:40:02.512410+00:00'

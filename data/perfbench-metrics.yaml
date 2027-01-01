@@ -1786,45 +1786,45 @@ profiles:
     version: '1.0'
     engine: tensorfold
     inventory_path: azampatti/qwen3.8-flash-next-int4-autoround
-    measured_at: '2026-10-15T19:38:33.899682+00:00'
+    measured_at: '2026-11-04T00:54:50.523501+00:00'
     loaded_ctx: 262144
     fills:
       '4096':
-        tok_s: 50.2
-        tok_s_min: 50.2
-        tok_s_max: 50.2
+        tok_s: 48.1
+        tok_s_min: 48.1
+        tok_s_max: 48.1
         sessions: 1
         tool_roundtrip_ok: true
         completion_tokens: 816
-        elapsed_s: 16.25
+        elapsed_s: 16.95
         run_tok_s:
-        - 50.2
+        - 48.1
       '50000':
-        tok_s: 26.6
-        tok_s_min: 26.6
-        tok_s_max: 26.6
+        tok_s: 62.0
+        tok_s_min: 62.0
+        tok_s_max: 62.0
         sessions: 1
         tool_roundtrip_ok: true
         completion_tokens: 867
-        elapsed_s: 32.58
+        elapsed_s: 13.98
         run_tok_s:
-        - 26.6
+        - 62.0
       '100000':
-        tok_s: 15.4
-        tok_s_min: 15.4
-        tok_s_max: 15.4
+        tok_s: 60.0
+        tok_s_min: 60.0
+        tok_s_max: 60.0
         sessions: 1
         tool_roundtrip_ok: true
         completion_tokens: 757
-        elapsed_s: 49.15
+        elapsed_s: 12.62
         run_tok_s:
-        - 15.4
+        - 60.0
     skipped: {}
     primary_fill: 50000
-    note: PBM 4096=50.2 / 50000=26.6 / 100000=15.4
-    tok_s_4k: 50.2
-    tok_s_50k: 26.6
-    tok_s_100k: 15.4
+    note: PBM 4096=48.1 / 50000=62.0 / 100000=60.0
+    tok_s_4k: 48.1
+    tok_s_50k: 62.0
+    tok_s_100k: 60.0
   nvidia-qwen3.8-flash-next-fp4-local-eugr:
     method: perfbench-metrics
     version: '1.0'
@@ -1874,45 +1874,45 @@ profiles:
     version: '1.0'
     engine: tensorfold
     inventory_path: nvidia/qwen3.8-flash-next-fp4-local
-    measured_at: '2026-10-18T05:11:02.779976+00:00'
+    measured_at: '2026-11-04T01:11:02.436106+00:00'
     loaded_ctx: 262144
     fills:
       '4096':
-        tok_s: 45.4
-        tok_s_min: 45.4
-        tok_s_max: 45.4
+        tok_s: 57.4
+        tok_s_min: 57.4
+        tok_s_max: 57.4
         sessions: 1
         tool_roundtrip_ok: true
-        completion_tokens: 928
-        elapsed_s: 20.43
+        completion_tokens: 971
+        elapsed_s: 16.93
         run_tok_s:
-        - 45.4
+        - 57.4
       '50000':
-        tok_s: 22.6
-        tok_s_min: 22.6
-        tok_s_max: 22.6
-        sessions: 1
-        tool_roundtrip_ok: true
-        completion_tokens: 893
-        elapsed_s: 39.56
-        run_tok_s:
-        - 22.6
-      '100000':
-        tok_s: 13.8
-        tok_s_min: 13.8
-        tok_s_max: 13.8
+        tok_s: 26.2
+        tok_s_min: 26.2
+        tok_s_max: 26.2
         sessions: 1
         tool_roundtrip_ok: true
         completion_tokens: 919
-        elapsed_s: 66.58
+        elapsed_s: 35.04
         run_tok_s:
-        - 13.8
+        - 26.2
+      '100000':
+        tok_s: 9.8
+        tok_s_min: 9.8
+        tok_s_max: 9.8
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 903
+        elapsed_s: 92.37
+        run_tok_s:
+        - 9.8
     skipped: {}
     primary_fill: 50000
-    note: PBM 4096=45.4 / 50000=22.6 / 100000=13.8
-    tok_s_4k: 45.4
-    tok_s_50k: 22.6
-    tok_s_100k: 13.8
+    note: PBM 4096=57.4 / 50000=26.2 / 100000=9.8
+    tok_s_4k: 57.4
+    tok_s_50k: 26.2
+    tok_s_100k: 9.8
   orcarouter-qwen3-8-flash-next-uncensored-flashnext:
     method: perfbench-metrics
     version: '1.0'
@@ -2133,4 +2133,334 @@ profiles:
     tok_s_4k: 27.4
     tok_s_50k: 16.2
     tok_s_100k: 10.8
+  radixark-qwen4-35b-a3b-nvfp4-at-eugr:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: eugr
+    inventory_path: radixark/qwen4-35b-a3b-nvfp4
+    measured_at: '2026-12-04T07:38:08.318422+00:00'
+    loaded_ctx: 262144
+    fills:
+      '4096':
+        tok_s: 46.3
+        tok_s_min: 46.3
+        tok_s_max: 46.3
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1049
+        elapsed_s: 22.67
+        run_tok_s:
+        - 46.3
+      '50000':
+        tok_s: 35.9
+        tok_s_min: 35.9
+        tok_s_max: 35.9
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1033
+        elapsed_s: 28.76
+        run_tok_s:
+        - 35.9
+      '100000':
+        tok_s: 36.0
+        tok_s_min: 36.0
+        tok_s_max: 36.0
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1156
+        elapsed_s: 32.08
+        run_tok_s:
+        - 36.0
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=46.3 / 50000=35.9 / 100000=36.0
+    tok_s_4k: 46.3
+    tok_s_50k: 35.9
+    tok_s_100k: 36.0
+  radixark-qwen4-35b-a3b-nvfp4-mtp-eugr:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: eugr
+    inventory_path: radixark/qwen4-35b-a3b-nvfp4
+    measured_at: '2026-12-04T05:34:29.221857+00:00'
+    loaded_ctx: 262144
+    fills:
+      '4096':
+        tok_s: 32.7
+        tok_s_min: 32.7
+        tok_s_max: 32.7
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1074
+        elapsed_s: 32.88
+        run_tok_s:
+        - 32.7
+      '50000':
+        tok_s: 17.8
+        tok_s_min: 17.8
+        tok_s_max: 17.8
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 946
+        elapsed_s: 53.15
+        run_tok_s:
+        - 17.8
+      '100000':
+        tok_s: 17.0
+        tok_s_min: 17.0
+        tok_s_max: 17.0
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 983
+        elapsed_s: 57.97
+        run_tok_s:
+        - 17.0
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=32.7 / 50000=17.8 / 100000=17.0
+    tok_s_4k: 32.7
+    tok_s_50k: 17.8
+    tok_s_100k: 17.0
+  radixark-qwen4-35b-a3b-nvfp4-mtp1-eugr:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: eugr
+    inventory_path: radixark/qwen4-35b-a3b-nvfp4
+    measured_at: '2026-12-04T07:28:52.643415+00:00'
+    loaded_ctx: 262144
+    fills:
+      '4096':
+        tok_s: 46.4
+        tok_s_min: 46.4
+        tok_s_max: 46.4
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1109
+        elapsed_s: 23.9
+        run_tok_s:
+        - 46.4
+      '50000':
+        tok_s: 37.7
+        tok_s_min: 37.7
+        tok_s_max: 37.7
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1253
+        elapsed_s: 33.2
+        run_tok_s:
+        - 37.7
+      '100000':
+        tok_s: 34.5
+        tok_s_min: 34.5
+        tok_s_max: 34.5
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1014
+        elapsed_s: 29.38
+        run_tok_s:
+        - 34.5
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=46.4 / 50000=37.7 / 100000=34.5
+    tok_s_4k: 46.4
+    tok_s_50k: 37.7
+    tok_s_100k: 34.5
+  radixark-qwen4-35b-a3b-nvfp4-mtp3-eugr:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: eugr
+    inventory_path: radixark/qwen4-35b-a3b-nvfp4
+    measured_at: '2026-12-04T07:56:58.297664+00:00'
+    loaded_ctx: 262144
+    fills:
+      '4096':
+        tok_s: 43.3
+        tok_s_min: 43.3
+        tok_s_max: 43.3
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1262
+        elapsed_s: 29.13
+        run_tok_s:
+        - 43.3
+    skipped: {}
+    primary_fill: 4096
+    note: PBM 4096=43.3
+    tok_s_4k: 43.3
+  radixark-qwen4-35b-a3b-nvfp4-sglang:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: sglang
+    inventory_path: radixark/qwen4-35b-a3b-nvfp4
+    measured_at: '2026-12-04T06:12:33.717624+00:00'
+    loaded_ctx: 262144
+    fills:
+      '4096':
+        tok_s: 43.2
+        tok_s_min: 43.2
+        tok_s_max: 43.2
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1077
+        elapsed_s: 24.93
+        run_tok_s:
+        - 43.2
+      '50000':
+        tok_s: 31.7
+        tok_s_min: 31.7
+        tok_s_max: 31.7
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1150
+        elapsed_s: 36.27
+        run_tok_s:
+        - 31.7
+      '100000':
+        tok_s: 18.2
+        tok_s_min: 18.2
+        tok_s_max: 18.2
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1076
+        elapsed_s: 59.0
+        run_tok_s:
+        - 18.2
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=43.2 / 50000=31.7 / 100000=18.2
+    tok_s_4k: 43.2
+    tok_s_50k: 31.7
+    tok_s_100k: 18.2
+  radixark-qwen4-35b-a3b-nvfp4-sglang-mtp1:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: sglang
+    inventory_path: radixark/qwen4-35b-a3b-nvfp4
+    measured_at: '2026-12-04T07:07:36.466352+00:00'
+    loaded_ctx: 262144
+    fills:
+      '4096':
+        tok_s: 47.2
+        tok_s_min: 47.2
+        tok_s_max: 47.2
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1098
+        elapsed_s: 23.24
+        run_tok_s:
+        - 47.2
+      '50000':
+        tok_s: 33.6
+        tok_s_min: 33.6
+        tok_s_max: 33.6
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1133
+        elapsed_s: 33.76
+        run_tok_s:
+        - 33.6
+      '100000':
+        tok_s: 19.2
+        tok_s_min: 19.2
+        tok_s_max: 19.2
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1092
+        elapsed_s: 56.96
+        run_tok_s:
+        - 19.2
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=47.2 / 50000=33.6 / 100000=19.2
+    tok_s_4k: 47.2
+    tok_s_50k: 33.6
+    tok_s_100k: 19.2
+  radixark-qwen4-35b-a3b-nvfp4-sglang-nomtp:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: sglang
+    inventory_path: radixark/qwen4-35b-a3b-nvfp4
+    measured_at: '2026-12-04T06:29:41.979497+00:00'
+    loaded_ctx: 262144
+    fills:
+      '4096':
+        tok_s: 29.8
+        tok_s_min: 29.8
+        tok_s_max: 29.8
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1069
+        elapsed_s: 35.89
+        run_tok_s:
+        - 29.8
+      '50000':
+        tok_s: 25.0
+        tok_s_min: 25.0
+        tok_s_max: 25.0
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1009
+        elapsed_s: 40.39
+        run_tok_s:
+        - 25.0
+      '100000':
+        tok_s: 15.5
+        tok_s_min: 15.5
+        tok_s_max: 15.5
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 974
+        elapsed_s: 63.04
+        run_tok_s:
+        - 15.5
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=29.8 / 50000=25.0 / 100000=15.5
+    tok_s_4k: 29.8
+    tok_s_50k: 25.0
+    tok_s_100k: 15.5
+  radixark-qwen4-35b-a3b-nvfp4-sglang-noradix:
+    method: perfbench-metrics
+    version: '1.0'
+    engine: sglang
+    inventory_path: radixark/qwen4-35b-a3b-nvfp4
+    measured_at: '2026-12-04T06:44:04.019826+00:00'
+    loaded_ctx: 262144
+    fills:
+      '4096':
+        tok_s: 40.9
+        tok_s_min: 40.9
+        tok_s_max: 40.9
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1043
+        elapsed_s: 25.52
+        run_tok_s:
+        - 40.9
+      '50000':
+        tok_s: 18.2
+        tok_s_min: 18.2
+        tok_s_max: 18.2
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1233
+        elapsed_s: 67.56
+        run_tok_s:
+        - 18.2
+      '100000':
+        tok_s: 9.3
+        tok_s_min: 9.3
+        tok_s_max: 9.3
+        sessions: 1
+        tool_roundtrip_ok: true
+        completion_tokens: 1001
+        elapsed_s: 107.45
+        run_tok_s:
+        - 9.3
+    skipped: {}
+    primary_fill: 50000
+    note: PBM 4096=40.9 / 50000=18.2 / 100000=9.3
+    tok_s_4k: 40.9
+    tok_s_50k: 18.2
+    tok_s_100k: 9.3
 updated_at: '2026-12-22T21:47:50.420500+00:00'

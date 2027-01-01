@@ -35,9 +35,11 @@ Via `http://sparky:9000/v1`, model `sparky`:
 | Profile | Model | Notes |
 |---------|-------|-------|
 | `opencode-qwen36-250k` | Qwen3.6-35B-A3B NVFP4 | 256k, everyday coding |
-| `opencode-qwen27-dflash-262k` | Qwen3.6-27B + DFlash | 262k, design / architecture |
+| `qwen-qwen3-8-27b-dflash2-eugr` | Qwen3.8-27B + DFlash2 | 262k, design / architecture |
 
-`qwen36-nvfp4` is deprecated.
+`qwen36-nvfp4` is deprecated — it lives in `archive/` and cannot be started.
+`recipes/` holds only good (working) profiles; retired ones move to
+`recipes/archive/` (see [archive/README.md](archive/README.md)).
 
 ```bash
 spark inference up opencode-qwen36-250k

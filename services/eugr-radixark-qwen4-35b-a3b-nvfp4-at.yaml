@@ -1,0 +1,41 @@
+# Qwen4-35B-A3B (RadixArk NVFP4) + native MTP + vision + prefix caching
+# Day-0 Qwen4 image (vLLM qwen4 build). Scaffold gap: qwen4 family route
+# not yet in spark-inference.py auto-scaffold; see hill-climb log.
+recipe_version: "1"
+name: radixark-qwen4-35b-a3b-nvfp4-mtp1-at
+description: Qwen4 35B A3B RadixArk NVFP4 · MTP-3 · prefix cache · vision · NVFP4 KV
+
+model: qwen4-35b-a3b-nvfp4-mtp
+container: vllm/vllm-openai:qwen4
+
+env:
+  VLLM_USE_RUST_FRONTEND: "1"
+
+defaults:
+  port: 8000
+  host: 0.0.0.0
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.62
+  max_model_len: 262144
+  max_num_seqs: 8
+  max_num_batched_tokens: 8192
+
+command: |
+  vllm serve /models/radixark/qwen4-35b-a3b-nvfp4 \
+    --host {host} \
+    --port {port} \
+    --served-model-name RadixArk/Qwen4-35B-A3B-NVFP4 \
+    --tensor-parallel-size {tensor_parallel} \
+    --trust-remote-code \
+    --quantization modelopt \
+    --kv-cache-dtype fp8 \
+    --attention-config.indexer_kv_dtype fp8 \
+    --enable-prefix-caching \
+    --max-model-len {max_model_len} \
+    --max-num-seqs {max_num_seqs} \
+    --engram-config '{{"disk_offload":true}}' \
+    --max-num-batched-tokens {max_num_batched_tokens} \
+    --enable-auto-tool-choice \
+    --tool-call-parser qwen4 \
+    --reasoning-parser qwen4 \
+    --speculative-config '{{"method": "mtp", "num_speculative_tokens": 1, "index_share_for_mtp_iteration": true}}'

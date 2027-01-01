@@ -377,13 +377,12 @@ models:
     note: bench-v2 avg 25.7 decode tok/s (2 sessions, ~50k ctx fill, tool_ok=True)
   nvidia/qwen3.8-flash-next-fp4-local:
     spark_status: works
-    updated_at: '2026-10-19T03:37:46.043947+00:00'
+    updated_at: '2026-11-04T01:12:53.965256+00:00'
     engine: tensorfold
-    tok_s: 45.4
+    tok_s: 54.7
     tok_s_engine: tensorfold
     tok_s_profile: nvidia-qwen3.8-flash-next-fp4-local-tensorfold
-    note: "PBM 4k @ 45.4 / 50k @ 22.6 / 100k @ 13.8 tok/s \u2014 perfbench-metrics\
-      \ \u2014 native 262k TensorFold FP4 QAD vision on, PARALLEL 5 \u2014 profile=nvidia-qwen3.8-flash-next-fp4-local-tensorfold"
+    note: bench-v2 avg 54.7 decode tok/s (2 sessions, ~50k ctx fill, tool_ok=True)
   mia-ailab/qwen3.8-flash-next:
     spark_status: works
     updated_at: '2026-10-19T03:37:44.711396+00:00'
@@ -396,13 +395,12 @@ models:
       \ \u2014 YaRN 512k companion 36.3/22.0/18.1 plus 200k=31.3 / 300k=12.7"
   azampatti/qwen3.8-flash-next-int4-autoround:
     spark_status: works
-    updated_at: '2026-10-19T03:37:44.375572+00:00'
+    updated_at: '2026-12-04T04:58:44.492292+00:00'
     engine: tensorfold
-    tok_s: 50.2
+    tok_s: 62.0
     tok_s_engine: tensorfold
     tok_s_profile: azampatti-qwen3.8-flash-next-int4-autoround-tensorfold
-    note: "PBM 4k @ 50.2 / 50k @ 26.6 / 100k @ 15.4 tok/s \u2014 perfbench-metrics\
-      \ \u2014 native 262k TensorFold INT4-AR vision on, PARALLEL 8 \u2014 profile=azampatti-qwen3.8-flash-next-int4-autoround-tensorfold"
+    note: bench-v2 avg 62.0 decode tok/s (2 sessions, ~50k ctx fill, tool_ok=True)
   orcarouter/qwen3.8-flash-next-uncensored:
     spark_status: works
     updated_at: '2026-11-25T21:07:41+00:00'

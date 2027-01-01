@@ -9,11 +9,33 @@ TARGET="${SPARK_ROOT}"
 UNIT="/etc/systemd/system/spark-update-api.service"
 TIMER_UNIT="/etc/systemd/system/spark-update.service"
 TIMER="/etc/systemd/system/spark-update.timer"
+SUDOERS="/etc/sudoers.d/spark-update"
+
+# Git runs as the checkout's owner, so the services do too.
+RUN_USER="$(stat -c %U "${TARGET}")"
 
 chmod +x "${TARGET}/scripts/spark-update"
 chmod +x "${TARGET}/scripts/spark-update.py"
 chmod +x "${TARGET}/scripts/spark-update-api.py"
 mkdir -p "${TARGET}/run"
+
+# Files an earlier root-run version may have left behind
+find "${TARGET}/run" -maxdepth 1 -name 'update*' -exec chown -hR "${RUN_USER}" {} +
+
+# Only these restarts need root. Keep in step with RESTART_UNITS in spark-update.py.
+if [[ "${RUN_USER}" != root ]]; then
+  RULE="$(mktemp)"
+  {
+    echo "# Written by install/modules/core/update-api.sh"
+    for unit in gpu-metrics shelf-api hf-api inference-api benchmaster-api client-activity inference-gateway update-api; do
+      echo "${RUN_USER} ALL=(root) NOPASSWD: /usr/bin/systemctl restart spark-${unit}.service"
+    done
+    echo "${RUN_USER} ALL=(root) NOPASSWD: /usr/bin/systemctl reload nginx.service"
+  } > "${RULE}"
+  visudo -cqf "${RULE}"
+  install -m 440 -o root -g root "${RULE}" "${SUDOERS}"
+  rm -f "${RULE}"
+fi
 
 cat > "${UNIT}" <<EOF
 [Unit]
@@ -22,6 +44,7 @@ After=network.target
 
 [Service]
 Type=simple
+User=${RUN_USER}
 Environment=SPARK_ROOT=${TARGET}
 ExecStart=${TARGET}/venv/bin/python ${TARGET}/scripts/spark-update-api.py --serve
 Restart=on-failure
@@ -37,6 +60,7 @@ Description=SparkBench daily update check
 
 [Service]
 Type=oneshot
+User=${RUN_USER}
 Environment=SPARK_ROOT=${TARGET}
 ExecStart=${TARGET}/scripts/spark-update nightly
 EOF

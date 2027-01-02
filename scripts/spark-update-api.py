@@ -2,6 +2,7 @@
 """HTTP API for SparkBench update checks and one-click updates."""
 from __future__ import annotations
 
+import hmac
 import importlib.util
 import json
 import sys
@@ -12,6 +13,8 @@ from urllib.parse import urlparse
 
 ROOT = Path("/opt/spark")
 CORE = Path(__file__).resolve().parent / "spark-update.py"
+TOKEN_PATHS = {"/api/update/apply", "/api/update/settings"}
+TOKEN_SETUP = "sudo bash install/spark-install module core/update-api.sh"
 
 
 def load_core() -> Any:
@@ -26,21 +29,23 @@ def load_core() -> Any:
 CORE_MOD = load_core()
 
 
+def tokens_match(given: str, expected: str) -> bool:
+    given_b = given.encode()
+    expected_b = expected.encode()
+    if len(given_b) != len(expected_b):
+        hmac.compare_digest(expected_b, expected_b)
+        return False
+    return hmac.compare_digest(given_b, expected_b)
+
+
 class Handler(BaseHTTPRequestHandler):
-    def _cors(self) -> None:
-        origin = self.headers.get("Origin", "")
-        if origin:
-            self.send_header("Access-Control-Allow-Origin", origin)
-            self.send_header("Vary", "Origin")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+    # No CORS headers. The portal calls this API from its own origin.
 
     def _json(self, code: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
-        self._cors()
         self.end_headers()
         self.wfile.write(body)
 
@@ -54,10 +59,24 @@ class Handler(BaseHTTPRequestHandler):
             return None
         return data if isinstance(data, dict) else None
 
-    def do_OPTIONS(self) -> None:
-        self.send_response(204)
-        self._cors()
-        self.end_headers()
+    def _authorized(self) -> bool:
+        expected = CORE_MOD.read_token()
+        if not expected:
+            self._json(503, {
+                "ok": False,
+                "error": f"no update token yet; run {TOKEN_SETUP}",
+                "token_configured": False,
+            })
+            return False
+        given = self.headers.get("X-Spark-Update-Token", "")
+        if not tokens_match(given, expected):
+            self._json(401, {
+                "ok": False,
+                "error": "update token required; save it in Settings (spark update token)",
+                "token_configured": True,
+            })
+            return False
+        return True
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
@@ -69,6 +88,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
+        if self.headers.get_content_type() != "application/json":
+            self._json(415, {"ok": False, "error": "Content-Type must be application/json"})
+            return
         body = self._read_json()
         if body is None:
             self._json(400, {"ok": False, "error": "invalid JSON"})
@@ -76,6 +98,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/update/check":
             payload = CORE_MOD.check(force=True)
             self._json(200 if payload.get("ok", True) else 502, payload)
+            return
+        if path in TOKEN_PATHS and not self._authorized():
             return
         if path == "/api/update/apply":
             payload = CORE_MOD.apply_update(from_api=True)

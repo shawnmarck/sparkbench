@@ -844,8 +844,20 @@ tr.active td { background: var(--row-active); }
 .update-banner b { display: block; margin-bottom: .15rem; }
 .update-banner span { display: block; color: var(--muted); font-size: .82rem; }
 .update-banner .update-blocked { color: var(--down); margin-top: .25rem; }
+.update-banner a { color: inherit; }
 .update-actions { display: flex; gap: .45rem; flex-shrink: 0; }
 .update-toggle { display: flex; gap: .5rem; align-items: center; margin: 1rem 0 .35rem; }
+.update-token { display: grid; gap: .45rem; margin: 1rem 0 .2rem; }
+.update-token label { display: grid; gap: .35rem; color: var(--muted); font-size: .82rem; }
+.update-token input {
+  width: min(28rem, 100%);
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  padding: .55rem .7rem;
+}
+.update-token .btn { justify-self: start; }
 @media (max-width: 720px) {
   .update-banner { flex-direction: column; align-items: stretch; }
   .meter-row { flex-direction: column; gap: .15rem; }

@@ -1,6 +1,6 @@
 # SparkBench HTTP API reference
 
-Base: `http://$SPARK_HOST` (nginx :80). All mutation routes are **LAN-unauthenticated**.
+Base: `http://$SPARK_HOST` (nginx :80). Mutation routes are **LAN-unauthenticated**, except update apply and settings.
 
 ## Inference (`/api/inference/*` → :8767)
 
@@ -74,8 +74,10 @@ Prefer gateway `:9000` for agents — handles profile aliases and auto-switch.
 |--------|------|---------|
 | GET | `/api/update/status` | Cached check of HEAD vs origin/main. Refreshes in the background when the last check is older than a day. |
 | POST | `/api/update/check` | Fetch origin/main now |
-| POST | `/api/update/apply` | Fast-forward pull, restore host-local YAML, restart portal services. Does not stop the running model. Refuses a dirty checkout. |
-| POST | `/api/update/settings` | `{"auto_update": true}` — nightly check at 03:30 applies a clean update |
+| POST | `/api/update/apply` | Fast-forward pull, restore host-local YAML, restart portal services. Does not stop the running model. Refuses a dirty checkout. Needs `X-Spark-Update-Token`. |
+| POST | `/api/update/settings` | `{"auto_update": true}` — nightly check at 03:30 applies a clean update. Needs `X-Spark-Update-Token`. |
 | POST | `/api/update/dismiss` | Hide the portal prompt until a newer commit appears |
 
-CLI: `spark update status|check|apply|auto on|off`
+`apply` and `settings` return 401 without the token, and 503 until `sudo bash install/spark-install module core/update-api.sh` creates `/etc/spark/update-token`. Every POST needs `Content-Type: application/json`. Status also reports `token_configured`.
+
+CLI: `spark update status|check|apply|token|auto on|off`

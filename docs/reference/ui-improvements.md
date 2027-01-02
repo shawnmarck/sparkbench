@@ -39,7 +39,7 @@ Shared grid widgets live in `portal/assets/spark-inventory-grid.js` (`window.Spa
 | `GET /api/hf/*` | Explore queue |
 | `GET /api/benchmaster/*` | Queue + control |
 | `GET /api/shelf/status` | NAS mount / job |
-| `GET /api/update/status` | Installed commit, latest origin/main, auto-update setting |
+| `GET /api/update/status` | Installed commit, latest origin/main, auto-update setting, whether the update token exists |
 
 Rebuild inventory after catalog or verify edits: `spark models inventory`.
 

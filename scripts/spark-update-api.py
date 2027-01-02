@@ -78,7 +78,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200 if payload.get("ok", True) else 502, payload)
             return
         if path == "/api/update/apply":
-            payload = CORE_MOD.apply_update()
+            payload = CORE_MOD.apply_update(from_api=True)
             self._json(200 if payload.get("ok") else 409, payload)
             return
         if path == "/api/update/settings":

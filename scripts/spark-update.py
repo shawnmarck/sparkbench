@@ -251,6 +251,17 @@ def refresh_if_stale() -> None:
     threading.Thread(target=check, kwargs={"force": True}, daemon=True).start()
 
 
+def systemctl(*args: str) -> bool:
+    """Run systemctl as root. Unprivileged callers use the rule from update-api.sh."""
+    cmd = ["/usr/bin/systemctl", *args]
+    if os.geteuid() != 0:
+        cmd = ["sudo", "-n", *cmd]
+    try:
+        return subprocess.run(cmd, capture_output=True, check=False).returncode == 0
+    except OSError:
+        return False
+
+
 def unit_active(unit: str) -> bool:
     proc = subprocess.run(
         ["systemctl", "is-active", "--quiet", unit],
@@ -259,21 +270,15 @@ def unit_active(unit: str) -> bool:
     return proc.returncode == 0
 
 
-def restart_services() -> list[str]:
-    restarted = []
-    if os.geteuid() != 0:
-        return restarted
+def restart_services() -> tuple[list[str], list[str]]:
+    """Restart the portal services. Returns (restarted, failed)."""
+    restarted, failed = [], []
     for unit in RESTART_UNITS:
-        if not unit_active(unit):
-            continue
-        proc = subprocess.run(["systemctl", "restart", unit], capture_output=True, text=True, check=False)
-        if proc.returncode == 0:
-            restarted.append(unit)
+        if unit_active(unit):
+            (restarted if systemctl("restart", unit) else failed).append(unit)
     if unit_active("nginx.service"):
-        nginx = subprocess.run(["systemctl", "reload", "nginx"], capture_output=True, check=False)
-        if nginx.returncode == 0:
-            restarted.append("nginx.service")
-    return restarted
+        (restarted if systemctl("reload", "nginx.service") else failed).append("nginx.service")
+    return restarted, failed
 
 
 def protect_runtime() -> None:
@@ -331,17 +336,17 @@ class ApplyLock:
         self.fh = None
 
 
-def schedule_self_restart() -> None:
-    if os.geteuid() != 0:
-        return
-    subprocess.Popen(
-        ["bash", "-lc", "sleep 2; systemctl restart spark-update-api.service"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+def restart_update_api(from_api: bool) -> None:
+    unit = "spark-update-api.service"
+    if from_api:
+        # Let the HTTP response go out first. The API process stays alive for the timer.
+        threading.Timer(2, systemctl, args=("restart", unit)).start()
+    elif unit_active(unit):
+        # The nightly unit kills its children on exit, so do not defer this one.
+        systemctl("restart", unit)
 
 
-def apply_update() -> dict[str, Any]:
+def apply_update(from_api: bool = False) -> dict[str, Any]:
     if not _apply_lock.acquire(blocking=False):
         return {"ok": False, "error": "an update is already running"}
     lock = ApplyLock()
@@ -400,7 +405,7 @@ def apply_update() -> dict[str, Any]:
         if inventory.is_file() and venv_py.is_file():
             run_as_owner([str(venv_py), str(inventory)], timeout=180)
 
-        restarted = restart_services()
+        restarted, failed = restart_services()
         after = read_json(active_path).get("profile") if active_path.is_file() else None
         status = check(force=True)
         result = {
@@ -409,11 +414,12 @@ def apply_update() -> dict[str, Any]:
             "restarted": restarted,
             "inference_before": before,
             "inference_after": after,
-            "restart_deferred": os.geteuid() != 0,
+            "restart_failed": failed,
+            "restart_deferred": bool(failed),
             "status": status,
         }
         write_json(RUN / "update-last.json", {**result, "finished_at": utc_now()})
-        schedule_self_restart()
+        restart_update_api(from_api)
         return result
     finally:
         lock.release()
